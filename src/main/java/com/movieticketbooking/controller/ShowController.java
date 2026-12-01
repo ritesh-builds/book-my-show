@@ -51,9 +51,7 @@ public class ShowController {
 
     @PostMapping("/{showId}/lock")
     @Operation(summary = "Atomically lock seats in Redis for 10 minutes")
-    public ApiResponse<Map<String, Object>> lockSeats(
-            @PathVariable String showId,
-            @Valid @RequestBody LockSeatsRequest request) {
+    public ApiResponse<Map<String, Object>> lockSeats(@PathVariable String showId, @Valid @RequestBody LockSeatsRequest request) {
         seatLockService.lockSeats(showId, request.getSeatIds(), request.getUserId());
         return ApiResponse.ok(
                 Map.of("locked", true, "seats", request.getSeatIds(), "ttlSeconds", 600),

@@ -27,7 +27,7 @@ movie-ticket-booking/
 │       ├── java/com/movieticketbooking/
 │       │   ├── MovieTicketBookingApplication.java
 │       │   ├── bootstrap/               # Startup initializers only (DB seed, Redis ping, startup banner)
-│       │   ├── config/                  # SecurityHeadersFilter, CorsConfig, RedisConfig
+│       │   ├── config/                  # SecurityHeadersFilter, RequestMetricsFilter, CorsConfig, RedisConfig
 │       │   ├── controller/              # City, Show, Booking, Auth & Metrics controllers
 │       │   ├── exception/               # Custom exceptions + GlobalExceptionHandler
 │       │   ├── service/                 # Service interfaces + impl/ business logic

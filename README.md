@@ -172,124 +172,95 @@ Interactive documentation, metrics, and real-time observability dashboards:
 | **Prometheus UI** | [http://localhost:9090](http://localhost:9090) | Time-series query interface & target health |
 | **Grafana Dashboard** | [http://localhost:3001](http://localhost:3001) | Real-time monitoring dashboards (`admin` / `admin`) |
 
-### Key Endpoints
+### Key Endpoints (Java 21 Primary Backend - Port 8080)
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Health check endpoint |
-| `GET` | `/docs` | Swagger interactive documentation UI |
-| `GET` | `/api/v1/cities` | List all available cities |
-| `GET` | `/api/v1/cities/:id` | Get details for a specific city |
-| `GET` | `/api/v1/cities/:cityId/cinemas` | List all cinemas within a city |
-| `GET` | `/api/v1/cinemas/:id` | Get details for a specific cinema |
-| `GET` | `/api/v1/cinemas/:cinemaId/shows` | List shows running in a cinema |
-| `GET` | `/api/v1/shows/:id` | Get show details, pricing, and availability |
-| `GET` | `/api/v1/shows/:showId/seats` | Dynamic seat map with live Redis lock states |
-| `POST` | `/api/v1/shows/:showId/lock` | Atomic distributed seat reservation (8-min TTL) |
-| `POST` | `/api/v1/bookings/confirm` | Payment signature verification & DB commit |
+| `GET` | `/api/v1/health` | Server health, JVM memory, total request count & Redis status |
+| `GET` | `/metrics` | Prometheus text metrics (`bms_http_requests_total`, JVM memory & threads) |
+| `GET` | `/swagger-ui.html` | Swagger interactive documentation UI |
+| `GET` | `/api/v1/cities` | List all 25 Indian cities |
+| `GET` | `/api/v1/cities/{cityId}/cinemas` | List all cinema multiplexes within a city |
+| `GET` | `/api/v1/shows` | List shows (supports `?trending=true`) |
+| `GET` | `/api/v1/shows/trending` | List trending hot-tier shows |
+| `GET` | `/api/v1/shows/{showId}` | Get show details, pricing, and availability |
+| `GET` | `/api/v1/shows/{showId}/seats` | 180-seat dynamic layout with live Redis lock states |
+| `POST` | `/api/v1/shows/{showId}/lock` | Atomic distributed seat reservation (10-min TTL + multi-seat rollback) |
+| `POST` | `/api/v1/shows/{showId}/unlock` | Release active seat locks held by user |
+| `POST` | `/api/v1/bookings` / `/confirm` | Confirm ticket booking, unlock seats & dispatch notifications |
+| `POST` | `/api/v1/auth/login` | Authenticate user and return 24-hour JWT access token |
+| `POST` | `/api/v1/auth/register` | Register new customer account |
+| `GET` | `/api/v1/auth/me` | Verify Bearer JWT and return user profile |
 
 ---
 
-## Available Scripts
+## Secondary Node.js Backend Scripts (`backend-node/`)
 
 | Script | Command | Purpose |
 |---|---|---|
-| **dev** | `pnpm dev` | Run development server with watch mode |
-| **start** | `pnpm start` | Run production entry point |
+| **dev** | `pnpm dev` | Run Fastify development server with watch mode (Port 3000) |
+| **start** | `pnpm start` | Run Fastify production entry point |
 | **build** | `pnpm build` | Bundle application into `dist/server.js` using esbuild |
 | **typecheck** | `pnpm typecheck` | Run TypeScript type checking without emit |
 | **lint** | `pnpm lint` | Run fast code linting via Oxlint |
 | **test** | `pnpm test` | Run native Node.js test runner |
 | **seed** | `pnpm seed` | Populate MongoDB with initial seed data |
-| **docker:up** | `pnpm docker:up` | Spin up MongoDB, Redis, and Elasticsearch containers |
-| **docker:down** | `pnpm docker:down` | Stop and remove local containers |
 
 ---
 
 ## Load Testing
 
-Load testing scripts are written using [k6](https://k6.io/):
+Load testing scripts are written using [k6](https://k6.io/) and located in `scripts/load-testing/`:
 
 ```powershell
-# Run API load test (200 VUs, 15 seconds)
+# Run API read throughput test (300 VUs, 15 seconds)
 k6 run scripts/load-testing/1.api-test.js
 
 # Run 200 VUs seat locking race condition benchmark
 k6 run scripts/load-testing/2.seat-lock-race.js
 ```
 
-### Benchmark & Concurrency Scaling (Cities API)
+### Java 21 Primary Backend vs Fastify Node Benchmarks (300 VUs, 15s, 20ms Sleep)
 
-Benchmarked on local machine (Fastify v5 + Node.js 22 + Redis cache-aside) across concurrency levels:
-
-#### Single Core Scaling (Direct Fastify)
-
-| Concurrent VUs | Total Requests | Throughput (RPS) | Success Rate | Avg Latency | p95 Latency | Data Transfer |
-|---|---|---|---|---|---|---|
-| **200 VUs** | 110,129 | 7,330 req/s | **100.00%** (0 fails) | **6.59 ms** | 19.13 ms | 137 MB |
-| **300 VUs** | 105,903 | 7,023 req/s | **100.00%** (0 fails) | **22.01 ms** | 51.70 ms | 132 MB |
-| **400 VUs** | **118,502** | **7,883 req/s** | **99.90%** (121 fails) | **30.08 ms** | 52.64 ms | **147 MB** |
-
-#### Single Core vs PM2 4-Core Cluster (300 VUs, 15s)
-
-| Architecture | Total Requests | Throughput (RPS) | Avg Latency | p50 (Median) | p95 Latency | Success Rate |
-|---|---|---|---|---|---|---|
-| **Single Core (Node.js)** | 105,903 | 7,023 req/s | 22.01 ms | 17.75 ms | 51.70 ms | **100.00%** |
-| **PM2 4-Core Cluster** | **134,749** | **8,955 req/s** | **10.87 ms** | **7.57 ms** | **29.63 ms** | **99.97%** |
-
-#### Think-Time vs Zero-Pause (Machine Gun) Stress Test (300 VUs, 15s)
-
-Evaluating raw event loop throughput with and without simulated client think-time:
-
-| Test Mode | Total Requests | Throughput (RPS) | Avg Latency | p50 (Median) | p95 Latency | Data Transfer | Success Rate |
+| Engine | Total Requests | Throughput (RPS) | Avg Latency | p50 (Median) | p95 Latency | Data Transfer | Success Rate |
 |---|---|---|---|---|---|---|---|
-| **With 20ms Think-Time** (`sleep: 0.02s`) | 70,698 | 4,695 req/s | 43.25 ms | 38.76 ms | 76.18 ms | 88 MB | **99.98%** (18 drops) |
-| **Zero-Pause Stress Mode** (`sleep: 0s`) | **120,121** | **7,995 req/s** | **37.38 ms** | **34.35 ms** | **60.33 ms** | **149 MB** | **99.94%** (79 drops) |
+| **Java 21 + Virtual Threads** (Tuned Tomcat) | **192,705** | **12,827 req/s** | **1.55 ms** | **0.92 ms** | **5.66 ms** | **701 MB** (`47 MB/s`) | **100.00%** (`0` fails) |
+| **Fastify v5 (Node.js Single Core)** | 70,698 | 4,695 req/s | 43.25 ms | 38.76 ms | 76.18 ms | 88 MB | **99.98%** (`18` drops) |
 
-> **Key Performance Takeaways**:
-> * **Zero-Pause Throughput Leap**: Removing artificial sleep doubled request density, processing **120,121 requests (~8,000 req/s)** with **149 MB** transferred in 15 seconds on a single core.
-> * **Cluster Scalability**: PM2 4-core clustering drives throughput to **~9,000 req/s** and cuts average latency by 50% to **10.87 ms** (p50: **7.57 ms**).
-> * **Sustained Scale**: Under a 30-second sustained stress test, the PM2 cluster processed over **253,000 requests** delivering 315 MB data with zero degradation.
+### Distributed Seat Locking Benchmark (`2.seat-lock-race.js`)
 
----
-
-### Distributed Locking & Concurrency Benchmark (Seat Race Condition)
-
-Simulated a real-world flash sale where **200 concurrent users attack the exact same seat (`B6`) simultaneously** within 100 milliseconds:
+Simulated a real-world flash sale where **200 concurrent users attack the exact same seat (`B6`) simultaneously**:
 
 ```powershell
 k6 run scripts/load-testing/2.seat-lock-race.js
 ```
 
-| Concurrency Scenario | Total Requests | Race Duration | Winner (200 OK) | Blocked (409 Conflict) | Double Bookings |
-|---|---|---|---|---|---|
-| **200 VUs on Same Seat (`B6`)** | 200 requests | **~100 ms** | **Exactly 1 (0.50%)** | **199 requests (99.50%)** | **0 (Zero)** |
+| Concurrency Scenario | Total Requests | Race Duration | Winner (200 OK) | Blocked (409 Conflict) | Errors | Double Bookings |
+|---|---|---|---|---|---|---|
+| **200 VUs on Same Seat (`B6`)** | 200 requests | **0.6s** | **Exactly 1** (`User_53`) | **199 requests** | **0** | **0 (Zero)** |
 
-> **Concurrency Verification**:
-> * **Absolute Linearizability**: Redis atomic `SET lock:showId:seatNumber userId EX 480 NX` guarantees that exactly one user acquires the temporary reservation (`200 OK` in 18ms).
-> * **Immediate Contention Rejection**: The remaining 199 requests receive immediate `409 Conflict` within ~45ms without acquiring secondary locks or causing database locks.
-> * **Auto-Release TTL**: If the winning customer does not complete payment within 8 minutes, the lock key expires automatically via Redis TTL, reopening the seat for other customers without cron overhead.
-
----
-
-### Memory Stability & Leak-Free Verification
-
-Real-time Node.js heap memory usage was tracked via Prometheus (`bms_nodejs_heap_size_used_bytes`) and visualized in Grafana during high-concurrency bursts:
-
-* **Baseline Memory Footprint**: Idle memory consumes only **~40 MiB** of heap memory.
-* **Peak Load Consumption**: During sustained 120,000+ request bursts, heap memory briefly touched 45-46 MiB.
-* **Garbage Collection (GC) Sawtooth Pattern**: Post-test inspection confirmed memory immediately settled back to **40-41 MiB** via Node.js V8 incremental GC. Zero memory leaks were observed across tens of thousands of consecutive cycles.
+> **Resilience & Concurrency Highlights**:
+> * **Java 21 Virtual Threads**: Enabling `spring.threads.virtual.enabled=true` allowed Spring Boot Tomcat to sustain **12,827 req/s** at **1.55 ms** average latency with `0.00%` failed requests.
+> * **3-State Redis Circuit Breaker (`CLOSED` / `OPEN` / `HALF_OPEN`)**: `SeatLockServiceImpl` detects Redis outages, trips to `OPEN` for a 10s cooldown to fail fast (`< 2ms` in-memory `ConcurrentHashMap` fallback), and auto-probes `HALF_OPEN` to heal when Redis recovers.
+> * **Tomcat & OS Queue Tuning**: Configured `server.tomcat.accept-count=2048` and `server.tomcat.max-connections=10000` (with 200 VUs matching Windows Winsock `SOMAXCONN=200` cold burst ceiling).
+> * **Atomic Locking + Rollback**: Multi-seat reservations roll back previously acquired locks automatically if any seat in the batch hits contention (`409 Conflict`).
 
 ---
 
-### Core Engineering & Networking Insights
+### Fastify Node.js Historical Cluster Scaling (Single Core vs PM2 4-Core)
 
-1. **OS TCP Listen Backlog Queue**:
-   * Under sudden bursts of 300+ concurrent VUs, millisecond-zero connection drops (`connectex: actively refused it`) were traced to the operating system's TCP listen backlog queue limit (~511 sockets), not application or database bottlenecks.
-2. **HTTP Keep-Alive Socket Reuse**:
-   * While initial connection handshakes saturated OS queues, persistent HTTP/1.1 Keep-Alive sockets allowed the remaining 120,000+ requests to be processed across established TCP channels with a **100.00% success rate**.
-3. **Fastify Architectural Efficiency**:
-   * Fastify's Radix Trie router (`find-my-way`) and schema-compiled JSON serialization (`fast-json-stringify`) deliver **~8,000 req/s on a single core at ~40MB RAM**, outperforming traditional Express setups (~4,000 req/s) by ~2x without memory overhead.
+| Architecture | Total Requests | Throughput (RPS) | Avg Latency | p50 (Median) | p95 Latency | Success Rate |
+|---|---|---|---|---|---|---|
+| **Single Core (Node.js, 20ms sleep)** | 70,698 | 4,695 req/s | 43.25 ms | 38.76 ms | 76.18 ms | **99.98%** |
+| **Single Core (Zero-Pause Stress)** | 120,121 | 7,995 req/s | 37.38 ms | 34.35 ms | 60.33 ms | **99.94%** |
+| **PM2 4-Core Cluster** | 134,749 | 8,955 req/s | 10.87 ms | 7.57 ms | 29.63 ms | **99.97%** |
+
+---
+
+### JVM & Observability Verification
+
+* **JVM Footprint Under Load**: After processing **192,705+ requests**, `/api/v1/health` reported only **92 MB** used heap memory (`160 MB` total allocated) across **40 active threads**.
+* **Global Request Filter**: `RequestMetricsFilter` intercepts every API request at the entry gate and updates `bms_http_requests_total` exposed at `/metrics`.
 
 ---
 
