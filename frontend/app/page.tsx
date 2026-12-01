@@ -1,4 +1,4 @@
-  // app/page.tsx — BookMyShow Official Homepage Experience with Dynamic City Filtering
+// app/page.tsx — Movie Ticket Booking Homepage Experience with Dynamic City Filtering
 
 'use client';
 
@@ -492,9 +492,9 @@ export default function HomePage() {
       <footer className="border-t bg-white dark:bg-[#06070a] border-slate-200 dark:border-zinc-800/80 py-8 px-4 sm:px-6 transition-colors">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-500 font-mono">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-800 dark:text-zinc-300">BookMyShow System Design</span>
+            <span className="font-bold text-slate-800 dark:text-zinc-300">Movie Ticket Booking Engine</span>
             <span>&bull;</span>
-            <span>Fastify v5 + Redis 7 + Next.js 16</span>
+            <span>Java Spring Boot (Primary) + Fastify (Secondary) + Redis 7 + Next.js 16</span>
           </div>
           <p>
             Distributed Seat Concurrency Engine &bull; Non-commercial demo

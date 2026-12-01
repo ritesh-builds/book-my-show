@@ -1,6 +1,6 @@
 // docker/mongo-init.js — MongoDB init script
 
-db = db.getSiblingDB('book-my-show');
+db = db.getSiblingDB('movie-ticket-booking');
 
 db.createCollection('cities');
 db.createCollection('cinemas');
@@ -14,4 +14,4 @@ db.shows.createIndex({ cinemaId: 1 });
 db.shows.createIndex({ date: 1 });
 db.shows.createIndex({ cinemaId: 1, date: 1 });
 
-print('MongoDB initialized: book-my-show database created with indexes.');
+print('MongoDB initialized: movie-ticket-booking database created with indexes.');

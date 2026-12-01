@@ -1,5 +1,8 @@
 node_modules
 dist
+target
+backend-node
+frontend
 .git
 .github
 .agents

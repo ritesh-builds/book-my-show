@@ -1,6 +1,6 @@
-// lib/api.ts — Fastify backend API client with type safety
+// lib/api.ts — Movie Ticket Booking Backend API client with type safety (Default: Java Spring Boot on Port 8080)
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
 export async function fetchCities() {
   const res = await fetch(`${API_BASE_URL}/cities`, { cache: 'no-store' });

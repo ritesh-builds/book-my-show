@@ -1,4 +1,4 @@
-// components/AuthModal.tsx — BookMyShow Authentication Modal with JWT Sign In & Sign Up
+// components/AuthModal.tsx — Movie Ticket Booking Authentication Modal with JWT Sign In & Sign Up
 
 'use client';
 
@@ -50,13 +50,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
   };
 
   const fillDemoCustomer = () => {
-    setEmail('customer@bookmyshow.com');
+    setEmail('customer@movieticketbooking.com');
     setPassword('password123');
     setError(null);
   };
 
   const fillDemoAdmin = () => {
-    setEmail('admin@bookmyshow.com');
+    setEmail('admin@movieticketbooking.com');
     setPassword('admin123');
     setError(null);
   };
@@ -206,7 +206,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
               <span className="font-mono text-xs">Authenticating...</span>
             ) : (
               <>
-                <span>{mode === 'LOGIN' ? 'Sign In to BookMyShow' : 'Complete Registration'}</span>
+                <span>{mode === 'LOGIN' ? 'Sign In to Movie Ticket Booking' : 'Complete Registration'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </>
             )}

@@ -114,16 +114,16 @@ export default function Navbar({
             {/* 1. Left: Brand Logo */}
             <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0 group">
               <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 p-[1px] shadow-md shadow-rose-900/20 group-hover:scale-105 transition-transform">
-                <div className="h-full w-full bg-white dark:bg-[#0c0e14] rounded-[11px] flex items-center justify-center font-black tracking-tight text-rose-600 dark:text-white text-sm sm:text-base">
-                  BM
+                <div className="h-full w-full bg-white dark:bg-[#0c0e14] rounded-[11px] flex items-center justify-center font-black tracking-tight text-rose-600 dark:text-white text-xs sm:text-sm">
+                  MTB
                 </div>
               </div>
               <div className="hidden sm:block">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white flex items-center">
-                  book<span className="text-rose-600">my</span>show
+                  Movie Ticket <span className="text-rose-600 ml-1">Booking</span>
                 </span>
                 <span className="block text-[10px] font-mono text-slate-500 dark:text-zinc-500 tracking-wider uppercase">
-                  Distributed Ticketing
+                  Distributed Ticketing Engine
                 </span>
               </div>
             </Link>
@@ -205,7 +205,7 @@ export default function Navbar({
         </div>
       </nav>
 
-      {/* BookMyShow City Selection Modal with GPS */}
+      {/* Movie Ticket Booking City Selection Modal with GPS */}
       <CityModal
         isOpen={isCityModalOpen}
         onClose={() => setIsCityModalOpen(false)}

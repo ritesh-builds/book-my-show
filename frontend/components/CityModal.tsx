@@ -1,4 +1,4 @@
-// components/CityModal.tsx — BookMyShow-Style City Selector with Live GPS & Search
+// components/CityModal.tsx — Movie Ticket Booking City Selector with Live GPS & Search
 
 'use client';
 

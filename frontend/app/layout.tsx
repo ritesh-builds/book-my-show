@@ -3,7 +3,7 @@ import "./globals.css";
 import StoreProvider from "./StoreProvider";
 
 export const metadata: Metadata = {
-  title: "BookMyShow — Distributed Movie Ticketing & Concurrency Engine",
+  title: "Movie Ticket Booking — Distributed Ticketing & Concurrency Engine",
   description: "High-throughput movie ticketing with atomic Redis distributed locking and Fastify v5",
 };
 

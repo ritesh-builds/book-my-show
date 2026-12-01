@@ -3,10 +3,10 @@ global:
   evaluation_interval: 5s
 
 scrape_configs:
-  - job_name: 'book-my-show-backend'
+  - job_name: 'movie-ticket-booking-backend'
     metrics_path: '/metrics'
     static_configs:
-      - targets: ['host.docker.internal:3000']
+      - targets: ['host.docker.internal:8080']
         labels:
-          app: 'book-my-show'
+          app: 'movie-ticket-booking'
           env: 'development'

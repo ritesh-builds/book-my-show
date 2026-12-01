@@ -1,20 +1,17 @@
+# Multi-stage Dockerfile for Movie Ticket Booking Primary Backend (Java 21 LTS + Maven)
+
 # Build stage
-FROM node:22-alpine AS builder
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn clean package -DskipTests -B
 
 # Production stage
-FROM node:22-alpine AS production
+FROM eclipse-temurin:21-jre-alpine AS production
 WORKDIR /app
-ENV NODE_ENV=production
+COPY --from=builder /app/target/movie-ticket-booking-backend-1.0.0.jar app.jar
 
-COPY package*.json ./
-RUN npm ci --omit=dev
-
-COPY --from=builder /app/dist ./dist
-
-EXPOSE 3000
-CMD ["node", "dist/server.js"]
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

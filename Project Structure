@@ -1,18 +1,15 @@
-# BookMyShow — Complete Project Structure
+# Movie Ticket Booking — Complete Project Structure
 
 ## Tech Stack
 | Layer | Choice |
 |-------|--------|
-| Runtime | Node.js 22+ (LTS) |
-| Framework | Fastify v5 |
-| Language | TypeScript 5.x |
-| Validation | Zod 3 |
-| Database | MongoDB 7 |
+| Primary Backend | Java 21 LTS + Spring Boot 3.4 (Maven, Root) |
+| Secondary Backend | Node.js 22+ + Fastify v5 (`backend-node/`) |
+| Frontend | Next.js 16 + Redux Toolkit + TailwindCSS (`frontend/`) |
 | Cache & Locks | Redis 7 (Distributed Locking Engine) |
+| Database | MongoDB 7 |
 | Search | Elasticsearch 8.15 |
-| Observability | Prometheus & Grafana (`prom-client 15`) |
-| Bundler | esbuild |
-| Linter | Oxlint |
+| Observability | Prometheus & Grafana |
 | Load Testing | Grafana k6 |
 | Auth | JWT |
 
@@ -21,148 +18,83 @@
 ## Full Folder Tree
 
 ```
-book-my-show/
+movie-ticket-booking/
 │
-├── src/
-│   ├── server.ts                        # Entry point — starts Fastify, calls bootstrap
-│   ├── app.ts                           # App factory — creates Fastify instance
-│   │
-│   ├── bootstrap/                       # Startup lifecycle (connect, register, configure)
-│   │   ├── index.ts                     # Calls all bootstraps in correct order
-│   │   ├── logger.ts                    # Pino logger config
-│   │   ├── cors.ts                      # CORS plugin setup
-│   │   ├── helmet.ts                    # Security headers
-│   │   ├── swagger.ts                   # OpenAPI specs + Swagger UI at /docs
-│   │   ├── mongodb.ts                   # MongoDB connect + graceful close
-│   │   ├── redis.ts                     # Redis connect + graceful close
-│   │   ├── elasticsearch.ts             # ES client connect + graceful close
-│   │   ├── metrics.ts                   # Prometheus metrics registration (/metrics)
-│   │   ├── telemetry.ts                 # Runtime performance telemetry
-│   │   ├── routes.ts                    # Register all module routes (cities, cinemas, shows, bookings)
-│   │   └── error-handler.ts             # Global error response handler
-│   │
-│   ├── config/
-│   │   └── env.ts                       # Zod-validated env vars (PORT, HOST, MONGODB_URI, REDIS_URL, ES_URL, JWT_SECRET, CORS_ORIGINS)
-│   │
-│   ├── lib/                             # Infrastructure client singletons
-│   │   ├── mongodb.client.ts            # Mongoose connection export
-│   │   ├── redis.client.ts              # ioredis client export
-│   │   └── elastic.client.ts            # @elastic/elasticsearch client export
-│   │
-│   ├── integrations/                    # Third-party service wrappers
-│   │   ├── index.ts                     # Re-exports all integrations
-│   │   ├── messaging/
-│   │   │   ├── email.ts                 # Nodemailer wrapper
-│   │   │   └── whatsapp.ts              # WhatsApp Cloud API wrapper
-│   │   ├── auth/
-│   │   │   └── jwt.ts                   # JWT sign, verify, refresh helpers
-│   │   └── payments/
-│   │       └── razorpay.ts              # Razorpay order creation & HMAC verification
-│   │
-│   ├── modules/                         # Feature modules (domain-driven)
-│   │   │
-│   │   ├── cities/
-│   │   │   ├── cities.types.ts          # TS interfaces: City, CityId, etc.
-│   │   │   ├── cities.schema.ts         # Zod schemas: request + response validation
-│   │   │   ├── cities.repository.ts     # Data access: MongoDB queries / in-memory fallback
-│   │   │   ├── cities.cache.ts          # Redis: cache get/set for cities list
-│   │   │   ├── cities.service.ts        # Business logic: calls repo + cache
-│   │   │   └── cities.routes.ts         # Fastify handlers: GET /cities, GET /cities/:id
-│   │   │
-│   │   ├── cinemas/
-│   │   │   ├── cinemas.types.ts
-│   │   │   ├── cinemas.schema.ts
-│   │   │   ├── cinemas.repository.ts
-│   │   │   ├── cinemas.cache.ts         # Redis: cinema list by city
-│   │   │   ├── cinemas.service.ts
-│   │   │   └── cinemas.routes.ts        # GET /cities/:cityId/cinemas, GET /cinemas/:id
-│   │   │
-│   │   ├── shows/
-│   │   │   ├── shows.types.ts
-│   │   │   ├── shows.schema.ts
-│   │   │   ├── shows.repository.ts
-│   │   │   ├── shows.search.ts          # Elasticsearch: full-text show/movie search
-│   │   │   ├── shows.service.ts
-│   │   │   └── shows.routes.ts          # GET /cinemas/:cinemaId/shows, GET /shows/:id
-│   │   │
-│   │   └── bookings/                    # Distributed locking & seat concurrency engine
-│   │       ├── bookings.types.ts        # Seat, SeatStatus ('AVAILABLE'|'LOCKED'|'BOOKED'), Booking
-│   │       ├── bookings.schema.ts       # Zod validation: LockSeatsSchema, ConfirmBookingSchema
-│   │       ├── bookings.lock.ts         # Redis atomic lock (SET NX EX 480) with rollback
-│   │       ├── bookings.repository.ts   # Confirmed bookings store & booked seats registry
-│   │       ├── bookings.service.ts      # Seat map generation, atomic lock, confirm booking
-│   │       └── bookings.routes.ts       # GET /shows/:id/seats, POST /shows/:id/lock, POST /bookings/confirm
-│   │
-│   └── shared/                          # Cross-module shared code
-│       ├── errors.ts                    # AppError, NotFoundError, ConflictError, ValidationError
-│       └── types.ts                     # Global types: ApiResponse<T>, PaginatedResult<T>
+├── pom.xml                              # Primary Java Spring Boot Maven descriptor
+├── Dockerfile                           # Production Docker image (Java 21 LTS + Maven)
+├── src/                                 # Primary Java Spring Boot Backend
+│   └── main/
+│       ├── java/com/movieticketbooking/
+│       │   ├── MovieTicketBookingApplication.java
+│       │   ├── bootstrap/               # Startup initializers only (DB seed, Redis ping, startup banner)
+│       │   ├── config/                  # SecurityHeadersFilter, CorsConfig, RedisConfig
+│       │   ├── controller/              # City, Show, Booking, Auth & Metrics controllers
+│       │   ├── exception/               # Custom exceptions + GlobalExceptionHandler
+│       │   ├── service/                 # Service interfaces + impl/ business logic
+│       │   ├── repository/              # Repository interfaces + impl/ data adapters
+│       │   ├── integrations/            # NotificationService & PaymentGateway adapters
+│       │   ├── model/                   # City, Cinema, Show, Seat, User, Booking
+│       │   └── dto/                     # ApiResponse, LockSeatsRequest, AuthRequest, etc.
+│       └── resources/
+│           └── application.properties   # Port 8080, Redis, Swagger & Logging config
 │
 ├── frontend/                            # Next.js 16 + Redux Toolkit Theater & Concurrency UI
 │   ├── app/
 │   │   ├── layout.tsx                   # Dark & Light root layout with StoreProvider
-│   │   ├── page.tsx                     # BookMyShow Homepage (hero spotlight, movie cards, benchmarks)
+│   │   ├── page.tsx                     # Movie Ticket Booking Homepage (hero spotlight, movie cards, benchmarks)
 │   │   ├── book/[showId]/page.tsx       # Dedicated cinema seat booking & concurrency test lab
 │   │   └── StoreProvider.tsx            # Redux Provider client wrapper
 │   ├── components/
 │   │   ├── Navbar.tsx                   # Top navigation with city pill, search, theme switch
-│   │   ├── CityModal.tsx                # BookMyShow city selector modal with live GPS & search
+│   │   ├── CityModal.tsx                # Movie Ticket Booking city selector modal with live GPS & search
+│   │   ├── AuthModal.tsx                # JWT Sign In / Sign Up modal
 │   │   ├── ThemeToggle.tsx              # Sun / Moon theme toggle (Obsidian Dark & Clean Light)
 │   │   ├── Header.tsx                   # Topbar with movie metadata and dynamic show switcher
 │   │   ├── TheaterScreen.tsx            # Minimal curved IMAX screen graphic with ambient light beam
 │   │   ├── SeatLegend.tsx               # Seat status visual guide (Available, Selected, Locked, Booked)
-│   │   ├── SeatGrid.tsx                 # 100-seat interactive grid (VIP, Executive, Normal)
-│   │   ├── CountdownBanner.tsx          # Real-time 8-minute TTL lock countdown ticker
-│   │   ├── ConcurrencySimulator.tsx     # In-browser 30-concurrent-user race condition tester
+│   │   ├── SeatGrid.tsx                 # Interactive seat grid (Recliner, Prime, Classic)
+│   │   ├── CountdownBanner.tsx          # Real-time TTL lock countdown ticker
+│   │   ├── ConcurrencySimulator.tsx     # In-browser concurrent-user race condition tester
 │   │   └── CheckoutBar.tsx              # Bottom drawer with seat calculation & checkout
 │   ├── store/
 │   │   ├── index.ts                     # Store configuration and typed hooks
 │   │   ├── seatSlice.ts                 # Seat selection, lock TTL, and optimistic updates
 │   │   └── types.ts                     # Frontend domain types
 │   ├── lib/
-│   │   ├── api.ts                       # Fetch client for Fastify v5 booking endpoints
+│   │   ├── api.ts                       # Fetch client (defaults to Java Backend on :8080)
 │   │   └── location.ts                  # Hybrid browser GPS & IP geolocation service
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── next.config.ts
 │
-├── seeds/                               # Standalone seed data folder
-│   ├── cities.seed.ts                   # Seed: Mumbai, Delhi, Bangalore, Pune, Chennai
-│   ├── cinemas.seed.ts                  # Seed: 2-3 cinemas per city
-│   ├── shows.seed.ts                    # Seed: shows with movie, timing, screen
-│   ├── bookings.seed.ts                 # Seed: pre-occupied seats and sample booking records
-│   └── index.ts                         # Run all seeds in order
+├── backend-node/                        # Secondary Fastify v5 + TypeScript Backend
+│   ├── src/
+│   │   ├── server.ts                    # Entry point — starts Fastify, calls bootstrap
+│   │   ├── app.ts                       # App factory — creates Fastify instance
+│   │   ├── bootstrap/                   # Startup lifecycle (logger, cors, helmet, swagger, db, metrics, routes)
+│   │   ├── config/env.ts                # Zod-validated env vars
+│   │   ├── lib/                         # MongoDB, Redis, Elasticsearch clients
+│   │   ├── integrations/                # Email, WhatsApp, JWT, Razorpay stubs
+│   │   ├── modules/                     # cities, cinemas, shows, bookings, auth
+│   │   └── shared/                      # errors.ts, types.ts
+│   ├── seeds/                           # Standalone seed data folder
+│   ├── scripts/                         # seed.ts, health-check.ts, load-testing/
+│   ├── test/                            # health.test.ts, cities.test.ts
+│   ├── dist/                            # Bundled esbuild output (server.js)
+│   ├── Dockerfile                       # Node.js 22 Fastify Docker image
+│   ├── package.json
+│   ├── pnpm-lock.yaml
+│   ├── tsconfig.json
+│   └── .oxlintrc.json
 │
 ├── docker/
 │   ├── docker-compose.yml               # Local dev: MongoDB + Redis + Elasticsearch + Prometheus + Grafana
-│   ├── grafana/
-│   │   └── provisioning/
-│   │       └── datasources/
-│   │           └── datasource.yml       # Auto-provisioned Prometheus data source
-│   ├── prometheus/
-│   │   └── prometheus.yml               # Scrapes Fastify /metrics every 5 seconds
-│   ├── mongodb/
-│   │   └── mongo-init.js                # MongoDB init script (create DB + user + indexes)
-│   └── redis/
-│       └── redis.conf                   # Custom Redis config (AOF, memory, LRU)
+│   ├── grafana/                         # Auto-provisioned Prometheus data source
+│   ├── prometheus/prometheus.yml        # Scrapes /metrics every 5 seconds
+│   ├── mongodb/mongo-init.js            # MongoDB init script
+│   └── redis/redis.conf                 # Custom Redis config (AOF, memory, LRU)
 │
-├── scripts/
-│   ├── seed.ts                          # pnpm seed → runs seeds/index.ts
-│   ├── health-check.ts                  # Microservice health prober
-│   └── load-testing/                    # k6 high-throughput performance scripts
-│       ├── 1.api-test.js                # Concurrency & latency stress script (~8k req/s)
-│       └── 2.seat-lock-race.js          # 200 VUs seat locking race condition benchmark
-│
-├── test/
-│   ├── health.test.ts                   # GET /health smoke test
-│   └── cities.test.ts                   # Cities API unit + integration tests
-│
-├── dist/                                # Bundled esbuild output (server.js) for cluster deployment
-├── Dockerfile                           # Production Docker image
 ├── .dockerignore                        # Docker build ignore rules
-├── package.json
-├── pnpm-lock.yaml
-├── tsconfig.json
-├── .oxlintrc.json
 ├── .env                                 # Local environment variables (gitignored)
 ├── .env.example                         # Safe template (no real values)
 ├── .gitignore

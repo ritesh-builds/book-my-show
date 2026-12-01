@@ -1,6 +1,6 @@
-# BookMyShow System Design
+# Movie Ticket Booking System Design
 
-A high-throughput, distributed movie ticket booking system built with **Fastify v5**, **TypeScript 5.x**, **MongoDB**, **Redis**, and **Elasticsearch**.
+A high-throughput, distributed movie ticket booking system powered by a **Java Spring Boot Primary Backend** (at project root), a **Next.js 16 Frontend**, and a **Fastify v5 Secondary Backend** (in `backend-node/`) with **Redis 7**, **MongoDB 7**, and **Elasticsearch 8.15**.
 
 ---
 
@@ -8,29 +8,24 @@ A high-throughput, distributed movie ticket booking system built with **Fastify 
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| **Runtime** | Node.js 22+ (LTS) | Native TypeScript type-stripping via `--experimental-strip-types` |
-| **Framework** | Fastify v5 | High-performance, low-overhead HTTP web framework |
-| **Language** | TypeScript 5.x | Type safety and domain modeling |
+| **Primary Backend** | Java 21 LTS + Spring Boot 3.4 (Maven) | Primary REST API, Virtual Threads, Swagger UI, Prometheus `/metrics` |
+| **Secondary Backend** | Node.js 22+ & Fastify v5 (`backend-node/`) | High-throughput asynchronous I/O & load-testing reference engine |
+| **Frontend** | Next.js 16 + Redux Toolkit + TailwindCSS | Adaptive light/dark booking UI & concurrency simulator |
 | **Primary Database** | MongoDB 7 | Document store for cities, cinemas, shows, and bookings |
-| **Cache & Locks** | Redis 7 | Sub-millisecond caching and seat concurrency locking |
+| **Cache & Locks** | Redis 7 | Sub-millisecond caching and atomic seat concurrency locking |
 | **Search Engine** | Elasticsearch 8.15 | Full-text search for movies, cinemas, and shows |
-| **Observability** | Prometheus & Grafana | Time-series metrics collection (`prom-client 15`) and visual monitoring |
-| **Validation** | Zod 3 | Request params, body validation, and environment safety |
-| **API Docs** | Swagger / OpenAPI | Interactive UI documentation at `/docs` |
-| **Bundler** | esbuild | High-speed production bundling for cluster deployment |
-| **Linter** | Oxlint | High-performance Rust-based JavaScript/TypeScript linter |
+| **Observability** | Prometheus & Grafana | Time-series metrics collection and visual monitoring |
+| **API Docs** | Springdoc OpenAPI / Swagger UI | Interactive UI documentation at `/swagger-ui.html` (Java) & `/docs` (Node) |
 | **Load Testing** | Grafana k6 | Performance and stress testing |
-| **Package Manager** | pnpm | Fast, disk-space-efficient package manager |
 
 ---
 
 ## Architecture & Design Highlights
 
-* **Feature-Based Modular Architecture**: Organized into domain modules (`cities`, `cinemas`, `shows`) with clear boundaries (routes, services, repositories, schemas, caches).
-* **Graceful Degradation**: If MongoDB, Redis, or Elasticsearch is down, the server does not crash. It automatically degrades to in-memory fallback repositories.
-* **Cache-Aside Pattern**: Multi-tiered caching with Redis to reduce primary database load.
-* **Observability & Logging**: Structured logging via Pino with human-readable, colorized output in development using `pino-pretty`.
-* **Containerized Infrastructure**: Ready-to-use Docker Compose environment with custom configs for MongoDB and Redis.
+* **Clean 3-Tier Layered Architecture (Primary Java Backend)**: Organized into `controller/`, `service/`, `repository/`, `bootstrap/`, `integrations/`, `model/`, and `dto/`.
+* **Graceful Degradation**: If Redis or external databases are down, the server does not crash. It automatically falls back to thread-safe in-memory locks and repositories.
+* **Atomic Seat Locking**: Uses Redis `SET NX EX` (10-minute TTL) with automatic rollback on multi-seat partial contention.
+* **Polyglot Isolation**: Java backend lives cleanly at root (`pom.xml`, `src/`) while the Fastify TypeScript backend is neatly encapsulated in `backend-node/`.
 
 ---
 
@@ -67,70 +62,66 @@ Why choose **Fastify** over other industry standards like **Express** or **Sprin
 ## Project Structure
 
 ```
-book-my-show/
-├── src/
-│   ├── server.ts                        # Entry point (graceful shutdown + startup banner)
-│   ├── app.ts                           # App factory (Fastify instance for testing & server)
-│   ├── bootstrap/                       # Lifecycle orchestrators (logger, cors, helmet, swagger, db, routes)
-│   ├── config/                          # Zod-validated environment config (env.ts)
-│   ├── lib/                             # Infrastructure client singletons (MongoDB, Redis, Elasticsearch)
-│   ├── integrations/                    # Third-party integrations
-│   │   ├── auth/                        # JWT token authentication & validation
-│   │   ├── messaging/                   # Email (nodemailer) & WhatsApp Cloud API alerts
-│   │   └── payments/                    # Razorpay order generation & HMAC signature verification
-│   ├── modules/                         # Domain feature modules
-│   │   ├── cities/                      # Cities routes, service, repo, cache, schema
-│   │   ├── cinemas/                     # Cinemas routes, service, repo, cache, schema
-│   │   ├── shows/                       # Shows routes, service, repo, search, schema
-│   │   └── bookings/                    # Distributed locking engine, seat map, reservations
-│   └── shared/                          # Cross-module errors and types
-├── frontend/                            # Next.js 16 + Redux Toolkit Theater & Concurrency UI
+movie-ticket-booking/
+├── pom.xml                              # Primary Java Spring Boot Maven configuration
+├── Dockerfile                           # Production Docker image (Java 21 LTS + Maven)
+├── src/                                 # Primary Java Spring Boot Backend (Port 8080)
+│   └── main/
+│       ├── java/com/movieticketbooking/
+│       │   ├── MovieTicketBookingApplication.java
+│       │   ├── bootstrap/               # Startup-only runners (DatabaseSeedBootstrap, RedisConnectionBootstrap)
+│       │   ├── config/                  # SecurityHeadersFilter, CorsConfig, RedisConfig
+│       │   ├── controller/              # City, Show, Booking, Auth & Metrics REST endpoints (zero try-catch)
+│       │   ├── exception/               # AppException hierarchy + GlobalExceptionHandler
+│       │   ├── service/                 # Service interfaces + service/impl/ implementations
+│       │   ├── repository/              # Repository interfaces + repository/impl/ InMemory adapters
+│       │   ├── integrations/            # NotificationService & PaymentGateway adapters (Email, WhatsApp, Razorpay)
+│       │   ├── model/                   # Domain POJO entities (City, Cinema, Show, Seat, User, Booking)
+│       │   └── dto/                     # Request/Response DTOs
+│       └── resources/
+│           └── application.properties   # Server port (8080), Redis, Swagger & Logging config
+├── frontend/                            # Next.js 16 + Redux Toolkit Theater & Concurrency UI (Port 5173)
 │   ├── app/                             # Next.js App Router
 │   │   ├── layout.tsx                   # Dark & Light mode root layout with StoreProvider
-│   │   ├── page.tsx                     # BookMyShow Homepage (hero spotlight, movie cards, benchmarks)
+│   │   ├── page.tsx                     # Movie Ticket Booking Homepage (hero spotlight, movie cards)
 │   │   └── book/[showId]/page.tsx       # Dedicated cinema seat booking & concurrency test lab
 │   ├── components/                      # Adaptive Light & Dark cinema UI components
 │   │   ├── Navbar.tsx                   # Top navigation with city pill, search, theme switch
-│   │   ├── CityModal.tsx                # BookMyShow city selector modal with live GPS & search
+│   │   ├── CityModal.tsx                # Movie Ticket Booking city selector modal with live GPS & search
+│   │   ├── AuthModal.tsx                # JWT Sign In & Sign Up modal
 │   │   ├── ThemeToggle.tsx              # Sun / Moon theme toggle (Obsidian Dark & Clean Light)
 │   │   ├── Header.tsx                   # Topbar with movie metadata and dynamic show switcher
 │   │   ├── TheaterScreen.tsx            # Minimal curved IMAX screen graphic with ambient light beam
 │   │   ├── SeatLegend.tsx               # Seat status visual guide
-│   │   ├── SeatGrid.tsx                 # 100-seat interactive grid (VIP, Executive, Normal)
-│   │   ├── CountdownBanner.tsx          # Real-time 8-minute TTL lock countdown ticker
-│   │   ├── ConcurrencySimulator.tsx     # In-browser 30-concurrent-user race simulator
+│   │   ├── SeatGrid.tsx                 # Interactive seat grid (Recliner, Prime, Classic)
+│   │   ├── CountdownBanner.tsx          # Real-time TTL lock countdown ticker
+│   │   ├── ConcurrencySimulator.tsx     # In-browser concurrent-user race simulator
 │   │   └── CheckoutBar.tsx              # Bottom drawer with lock action & checkout
 │   ├── store/                           # Redux Toolkit centralized state
 │   │   ├── index.ts                     # Store configuration and typed hooks
 │   │   ├── seatSlice.ts                 # Seat selection, lock TTL, and optimistic updates
 │   │   └── types.ts                     # Frontend domain types
 │   └── lib/                             # Utility & service clients
-│       ├── api.ts                       # Fetch client for Fastify v5 booking endpoints
+│       ├── api.ts                       # Fetch client (defaults to Java Backend on :8080)
 │       └── location.ts                  # Hybrid browser GPS & IP geolocation service
-├── seeds/                               # Standalone database seed data files
-│   ├── cities.seed.ts                   # City records
-│   ├── cinemas.seed.ts                  # Multiplex data
-│   ├── shows.seed.ts                    # Show schedules
-│   └── bookings.seed.ts                 # Pre-booked seats and confirmed bookings
-├── docker/                              # Compose & infrastructure configurations
+├── backend-node/                        # Secondary Fastify v5 + TypeScript Backend (Port 3000)
+│   ├── src/                             # Fastify app, bootstrap, modules & integrations
+│   ├── seeds/                           # Standalone MongoDB & Elasticsearch seed data files
+│   ├── scripts/                         # Seed runner, health-check & k6 load-testing scripts
+│   ├── test/                            # Node test runner integration & smoke tests
+│   ├── Dockerfile                       # Node.js 22 Fastify Docker image
+│   ├── package.json                     # Node backend scripts & dependencies
+│   └── tsconfig.json                    # TypeScript configuration
+├── docker/                              # Shared Compose & infrastructure configurations
 │   ├── docker-compose.yml               # MongoDB, Redis, Elasticsearch, Prometheus, Grafana
 │   ├── grafana/provisioning/            # Auto-provisioned Prometheus data source
 │   ├── prometheus/                      # Prometheus scrape configurations (5s interval)
 │   ├── mongodb/                         # MongoDB init scripts
 │   └── redis/                           # Redis 7 server configs
-├── scripts/                             # Operational automation scripts
-│   ├── health-check.ts                  # Microservice health prober
-│   ├── seed.ts                          # Standalone database seeder
-│   └── load-testing/                    # k6 high-throughput performance test scripts
-│       ├── 1.api-test.js                # Concurrency & latency stress script
-│       └── 2.seat-lock-race.js          # 200 VUs seat locking race condition test
-├── test/                                # Integration and smoke tests
 ├── .env.example                         # Safe template environment variables
 ├── .env                                 # Local development environment (gitignored)
 ├── .dockerignore                        # Docker build ignore rules
-├── .oxlintrc.json                       # Oxlint configuration
-├── package.json                         # Dependencies and scripts
-└── tsconfig.json                        # TypeScript configuration
+└── .gitignore
 ```
 
 ---
@@ -138,39 +129,33 @@ book-my-show/
 ## Quickstart Guide
 
 ### 1. Prerequisites
-* Node.js 22.6.0+
-* Docker Desktop
-* pnpm (`npm install -g pnpm` or `npx pnpm`)
+* Java 21 LTS+ & Apache Maven 3.9+ (Primary Backend)
+* Node.js 22.6.0+ & pnpm (Frontend & Secondary Node Backend)
+* Docker Desktop (Optional for local Redis/MongoDB/Prometheus)
 
-### 2. Installation
+### 2. Run Primary Java Backend (Port 8080)
 ```powershell
-# Clone the repository
-git clone https://github.com/ritesh-builds/book-my-show.git
-cd book-my-show
+# Compile & run Spring Boot server directly from root
+mvn spring-boot:run
 
-# Install dependencies
+# Or build executable JAR
+mvn clean package -DskipTests
+java -jar target/movie-ticket-booking-backend-1.0.0.jar
+```
+
+The primary API server will listen at `http://localhost:8080`.
+
+### 3. Start Infrastructure Services (Optional)
+```powershell
+docker compose -f docker/docker-compose.yml up -d
+```
+
+### 4. Run Secondary Fastify Node Backend (Port 3000)
+```powershell
+cd backend-node
 pnpm install
-
-# Setup environment variables
-cp .env.example .env
-```
-
-### 3. Start Infrastructure Services
-```powershell
-pnpm docker:up
-```
-
-### 4. Seed the Database
-```powershell
-pnpm seed
-```
-
-### 5. Start Development Server
-```powershell
 pnpm dev
 ```
-
-The server will listen at `localhost:3000`.
 
 ---
 
@@ -180,9 +165,10 @@ Interactive documentation, metrics, and real-time observability dashboards:
 
 | Service / Interface | URL | Description / Credentials |
 |---|---|---|
-| **Swagger UI** | [http://localhost:3000/docs](http://localhost:3000/docs) | Interactive API exploration and testing |
-| **OpenAPI JSON** | [http://localhost:3000/docs/json](http://localhost:3000/docs/json) | Raw OpenAPI schema definition |
-| **Prometheus Metrics** | [http://localhost:3000/metrics](http://localhost:3000/metrics) | Fastify runtime & HTTP Prometheus metrics |
+| **Java Swagger UI (Primary)** | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) | Interactive API exploration and testing |
+| **Java Health Check** | [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health) | System status, JVM heap & Redis status |
+| **Prometheus Metrics** | [http://localhost:8080/metrics](http://localhost:8080/metrics) | JVM runtime & HTTP Prometheus metrics |
+| **Node Swagger UI (Secondary)** | [http://localhost:3000/docs](http://localhost:3000/docs) | Secondary Fastify OpenAPI documentation |
 | **Prometheus UI** | [http://localhost:9090](http://localhost:9090) | Time-series query interface & target health |
 | **Grafana Dashboard** | [http://localhost:3001](http://localhost:3001) | Real-time monitoring dashboards (`admin` / `admin`) |
 
