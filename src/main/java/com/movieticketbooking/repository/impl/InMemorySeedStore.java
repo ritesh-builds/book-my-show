@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -25,4 +26,5 @@ public class InMemorySeedStore {
     private final List<Show> shows = new CopyOnWriteArrayList<>();
     private final Map<String, User> usersByEmail = new ConcurrentHashMap<>();
     private final Map<String, Booking> bookingsById = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> bookedSeatsByShow = new ConcurrentHashMap<>();
 }

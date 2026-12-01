@@ -41,6 +41,7 @@ public class BookingServiceImpl implements BookingService {
 
         Booking booking = Booking.builder()
                 .id(UUID.randomUUID().toString())
+                .bookingId(bookingRef)
                 .bookingRef(bookingRef)
                 .showId(request.getShowId())
                 .userId(request.getUserId())
@@ -51,6 +52,7 @@ public class BookingServiceImpl implements BookingService {
                 .bookedAt(LocalDateTime.now())
                 .build();
 
+        bookingRepository.markSeatsBooked(request.getShowId(), request.getSeatIds());
         seatLockService.unlockSeats(request.getShowId(), request.getSeatIds(), request.getUserId());
         Booking saved = bookingRepository.save(booking);
 

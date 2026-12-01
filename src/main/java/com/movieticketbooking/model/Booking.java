@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class Booking {
     private String id;
+    private String bookingId;
     private String bookingRef;
     private String showId;
     private String userId;

@@ -29,6 +29,18 @@ public class MetricsController {
     private final RequestMetricsFilter requestMetricsFilter;
     private final ObjectProvider<StringRedisTemplate> redisTemplateProvider;
 
+    @GetMapping("/")
+    @Operation(summary = "API root welcome and service links")
+    public ApiResponse<Map<String, Object>> root() {
+        Map<String, Object> info = new HashMap<>();
+        info.put("service", "Movie Ticket Booking Java 21 Primary Backend");
+        info.put("status", "UP");
+        info.put("health", "/api/v1/health");
+        info.put("docs", "/swagger-ui.html");
+        info.put("metrics", "/metrics");
+        return ApiResponse.ok(info);
+    }
+
     @GetMapping("/api/v1/health")
     @Operation(summary = "System health and diagnostic indicators")
     public ApiResponse<Map<String, Object>> getHealth() {

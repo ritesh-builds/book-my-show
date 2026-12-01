@@ -2,8 +2,8 @@ package com.movieticketbooking.controller;
 
 import com.movieticketbooking.dto.ApiResponse;
 import com.movieticketbooking.dto.LockSeatsRequest;
+import com.movieticketbooking.dto.SeatMapResponse;
 import com.movieticketbooking.dto.UnlockSeatsRequest;
-import com.movieticketbooking.model.Seat;
 import com.movieticketbooking.model.Show;
 import com.movieticketbooking.service.SeatLockService;
 import com.movieticketbooking.service.ShowService;
@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +22,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "Shows", description = "Showtimes, Seat Maps & Atomic Redis Seat Locking")
 public class ShowController {
+
+    private static final int LOCK_TTL_SECONDS = 600;
 
     private final ShowService showService;
     private final SeatLockService seatLockService;
@@ -44,17 +47,26 @@ public class ShowController {
     }
 
     @GetMapping("/{showId}/seats")
-    @Operation(summary = "Get seat layout with live Redis lock indicators")
-    public ApiResponse<List<Seat>> getSeatMap(@PathVariable String showId) {
+    @Operation(summary = "Get seat layout with live Redis lock and booked indicators")
+    public ApiResponse<SeatMapResponse> getSeatMap(@PathVariable String showId) {
         return ApiResponse.ok(showService.getSeatMap(showId));
     }
 
     @PostMapping("/{showId}/lock")
     @Operation(summary = "Atomically lock seats in Redis for 10 minutes")
-    public ApiResponse<Map<String, Object>> lockSeats(@PathVariable String showId, @Valid @RequestBody LockSeatsRequest request) {
+    public ApiResponse<Map<String, Object>> lockSeats(
+            @PathVariable String showId,
+            @Valid @RequestBody LockSeatsRequest request) {
         seatLockService.lockSeats(showId, request.getSeatIds(), request.getUserId());
+        String expiresAt = Instant.now().plusSeconds(LOCK_TTL_SECONDS).toString();
+
         return ApiResponse.ok(
-                Map.of("locked", true, "seats", request.getSeatIds(), "ttlSeconds", 600),
+                Map.of(
+                        "locked", true,
+                        "lockedSeats", request.getSeatIds(),
+                        "expiresAt", expiresAt,
+                        "expiresInSeconds", LOCK_TTL_SECONDS
+                ),
                 "Seats locked successfully for 10 minutes"
         );
     }

@@ -10,11 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Seat {
-    private String id;
+    private String seatNumber;
     private String row;
     private Integer number;
-    private String tier;   // RECLINER, PRIME, CLASSIC
+    private String category; // NORMAL, EXECUTIVE, VIP
     private Integer price;
-    private String status; // AVAILABLE, LOCKED, BOOKED
+    private String status;   // AVAILABLE, LOCKED, BOOKED
     private String lockedBy;
+    private String lockedUntil;
 }

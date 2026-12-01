@@ -1,24 +1,32 @@
 package com.movieticketbooking.service.impl;
 
+import com.movieticketbooking.dto.SeatMapResponse;
 import com.movieticketbooking.exception.ResourceNotFoundException;
 import com.movieticketbooking.model.Seat;
 import com.movieticketbooking.model.Show;
+import com.movieticketbooking.repository.BookingRepository;
 import com.movieticketbooking.repository.ShowRepository;
 import com.movieticketbooking.service.SeatLockService;
 import com.movieticketbooking.service.ShowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ShowServiceImpl implements ShowService {
 
+    private static final String[] ROWS = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+    private static final int SEATS_PER_ROW = 10;
+
     private final ShowRepository showRepository;
+    private final BookingRepository bookingRepository;
     private final SeatLockService seatLockService;
 
     @Override
@@ -36,49 +44,80 @@ public class ShowServiceImpl implements ShowService {
     }
 
     @Override
-    public List<Seat> getSeatMap(String showId) {
+    public SeatMapResponse getSeatMap(String showId) {
         Show show = getShowById(showId);
         int basePrice = show.getPrice() != null ? show.getPrice() : 250;
 
-        List<Seat> seats = new ArrayList<>();
-        String[] rows = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+        Set<String> bookedSeats = bookingRepository.getBookedSeats(showId);
+        List<Seat> seats = new ArrayList<>(ROWS.length * SEATS_PER_ROW);
+        List<String> allSeatNumbers = new ArrayList<>(ROWS.length * SEATS_PER_ROW);
 
-        for (String row : rows) {
-            String tier;
-            int price;
-            if (row.equals("A") || row.equals("B")) {
-                tier = "RECLINER";
-                price = (int) (basePrice * 1.5);
-            } else if (row.equals("C") || row.equals("D") || row.equals("E") || row.equals("F")) {
-                tier = "PRIME";
-                price = (int) (basePrice * 1.2);
-            } else {
-                tier = "CLASSIC";
-                price = basePrice;
-            }
+        for (String row : ROWS) {
+            String category = resolveCategory(row);
+            int price = resolvePrice(row, basePrice);
 
-            for (int num = 1; num <= 18; num++) {
+            for (int num = 1; num <= SEATS_PER_ROW; num++) {
+                String seatNumber = row + num;
+                allSeatNumbers.add(seatNumber);
                 seats.add(Seat.builder()
-                        .id(row + num)
+                        .seatNumber(seatNumber)
                         .row(row)
                         .number(num)
-                        .tier(tier)
+                        .category(category)
                         .price(price)
                         .status("AVAILABLE")
                         .build());
             }
         }
 
-        List<String> allSeatIds = seats.stream().map(Seat::getId).collect(Collectors.toList());
-        Map<String, String> locks = seatLockService.getSeatLockStatus(showId, allSeatIds);
+        Map<String, String> locks = seatLockService.getSeatLockStatus(showId, allSeatNumbers);
+        String defaultLockUntil = Instant.now().plusSeconds(600).toString();
+
+        int availableCount = 0;
+        int lockedCount = 0;
+        int bookedCount = 0;
 
         for (Seat seat : seats) {
-            if (locks.containsKey(seat.getId())) {
+            if (bookedSeats.contains(seat.getSeatNumber())) {
+                seat.setStatus("BOOKED");
+                bookedCount++;
+            } else if (locks.containsKey(seat.getSeatNumber())) {
                 seat.setStatus("LOCKED");
-                seat.setLockedBy(locks.get(seat.getId()));
+                seat.setLockedBy(locks.get(seat.getSeatNumber()));
+                seat.setLockedUntil(defaultLockUntil);
+                lockedCount++;
+            } else {
+                availableCount++;
             }
         }
 
-        return seats;
+        return SeatMapResponse.builder()
+                .showId(showId)
+                .totalSeats(seats.size())
+                .availableSeats(availableCount)
+                .lockedSeats(lockedCount)
+                .bookedSeats(bookedCount)
+                .seats(seats)
+                .build();
+    }
+
+    private String resolveCategory(String row) {
+        if (row.equals("H") || row.equals("I") || row.equals("J")) {
+            return "VIP";
+        }
+        if (row.equals("D") || row.equals("E") || row.equals("F") || row.equals("G")) {
+            return "EXECUTIVE";
+        }
+        return "NORMAL";
+    }
+
+    private int resolvePrice(String row, int basePrice) {
+        if (row.equals("H") || row.equals("I") || row.equals("J")) {
+            return Math.round(basePrice * 1.6f);
+        }
+        if (row.equals("D") || row.equals("E") || row.equals("F") || row.equals("G")) {
+            return Math.round(basePrice * 1.25f);
+        }
+        return basePrice;
     }
 }

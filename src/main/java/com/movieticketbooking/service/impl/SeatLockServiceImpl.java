@@ -1,6 +1,7 @@
 package com.movieticketbooking.service.impl;
 
 import com.movieticketbooking.exception.ConflictException;
+import com.movieticketbooking.repository.BookingRepository;
 import com.movieticketbooking.service.SeatLockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class SeatLockServiceImpl implements SeatLockService {
         HALF_OPEN
     }
 
+    private final BookingRepository bookingRepository;
     private final ObjectProvider<StringRedisTemplate> redisTemplateProvider;
     private final Map<String, LockInfo> memoryLocks = new ConcurrentHashMap<>();
 
@@ -57,6 +59,13 @@ public class SeatLockServiceImpl implements SeatLockService {
      */
     @Override
     public void lockSeats(String showId, List<String> seatIds, String userId) {
+        Set<String> alreadyBooked = bookingRepository.getBookedSeats(showId);
+        for (String seatId : seatIds) {
+            if (alreadyBooked.contains(seatId)) {
+                throw new ConflictException("Seat " + seatId + " is already booked.");
+            }
+        }
+
         List<String> acquiredLocks = new ArrayList<>();
 
         for (String seatId : seatIds) {
