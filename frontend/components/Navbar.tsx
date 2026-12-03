@@ -4,7 +4,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { MapPin, Search, ChevronDown, Zap, Film, User as UserIcon, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { MapPin, Search, ChevronDown, Zap, Film, User as UserIcon, LogOut, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import CityModal from './CityModal';
 import AuthModal from './AuthModal';
@@ -27,15 +28,38 @@ interface AuthUser {
 export default function Navbar({
   selectedCity,
   onCityChange,
+  searchQuery,
+  onSearchChange,
 }: {
   selectedCity?: string;
   onCityChange?: (cityId: string) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }) {
+  const router = useRouter();
   const [cities, setCities] = useState<City[]>([]);
   const [currentCityId, setCurrentCityId] = useState(selectedCity || 'c1');
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [internalQuery, setInternalQuery] = useState('');
+
+  const activeSearch = searchQuery !== undefined ? searchQuery : internalQuery;
+  const handleSearchChange = (value: string) => {
+    if (onSearchChange) {
+      onSearchChange(value);
+    } else {
+      setInternalQuery(value);
+    }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onSearchChange) {
+      const trimmed = activeSearch.trim();
+      router.push(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : '/');
+    }
+  };
 
   useEffect(() => {
     // Check saved user session
@@ -130,14 +154,27 @@ export default function Navbar({
 
             {/* 2. Middle: Search Input */}
             <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-              <div className="relative w-full">
+              <form onSubmit={handleSearchSubmit} className="relative w-full">
                 <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
                 <input
                   type="text"
-                  placeholder="Search for Movies, Cinemas, Screen Formats..."
-                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-slate-100 dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-200 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-rose-500 dark:focus:border-rose-500 transition-colors"
+                  value={activeSearch}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  placeholder="Search for Movies, Languages, Screen Formats..."
+                  aria-label="Search movies"
+                  className="w-full pl-10 pr-8 py-2 rounded-xl text-xs bg-slate-100 dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-200 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-rose-500 dark:focus:border-rose-500 transition-colors"
                 />
-              </div>
+                {activeSearch && (
+                  <button
+                    type="button"
+                    onClick={() => handleSearchChange('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </form>
             </div>
 
             {/* 3. Right: City Selector Pill + Redis Badge + Theme Toggle */}

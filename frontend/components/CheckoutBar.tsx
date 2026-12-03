@@ -21,6 +21,7 @@ export default function CheckoutBar() {
   const seats = useAppSelector((state) => state.seat.seats);
   const selectedSeats = useAppSelector((state) => state.seat.selectedSeatNumbers);
   const lockedSeats = useAppSelector((state) => state.seat.lockedSeatNumbers);
+  const confirmedSeats = useAppSelector((state) => state.seat.confirmedSeatNumbers);
   const show = useAppSelector((state) => state.seat.currentShow);
   const userId = useAppSelector((state) => state.seat.userId);
   const isLocking = useAppSelector((state) => state.seat.isLocking);
@@ -123,7 +124,9 @@ export default function CheckoutBar() {
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-500">Seats</span>
-                <span className="text-rose-400 font-bold">{lockedSeats.join(', ')}</span>
+                <span className="text-rose-400 font-bold">
+                  {(confirmedSeats.length > 0 ? confirmedSeats : lockedSeats).join(', ')}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-500">Cinema</span>

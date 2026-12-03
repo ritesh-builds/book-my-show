@@ -135,7 +135,7 @@ function BookingContent() {
         }
       } catch (err: any) {
         if (isMounted) {
-          setError(err.message || 'Cannot reach Fastify backend. Make sure backend is running.');
+          setError(err.message || 'Cannot reach Java 21 backend. Make sure backend is running.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -193,7 +193,7 @@ function BookingContent() {
           <div className="flex flex-col items-center justify-center my-16 space-y-3">
             <RefreshCw className="h-6 w-6 text-slate-400 dark:text-zinc-500 animate-spin" />
             <p className="text-xs font-mono text-slate-500 dark:text-zinc-500">
-              Loading seat layout from Fastify & Redis...
+              Loading seat layout from Java 21 & Redis...
             </p>
           </div>
         ) : (

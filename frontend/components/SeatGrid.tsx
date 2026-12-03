@@ -11,13 +11,20 @@ import { Crown, Sparkles, Lock } from 'lucide-react';
 export default function SeatGrid() {
   const dispatch = useAppDispatch();
   const seats = useAppSelector((state) => state.seat.seats);
+  const currentShow = useAppSelector((state) => state.seat.currentShow);
   const selectedSeats = useAppSelector((state) => state.seat.selectedSeatNumbers);
   const lockedSeats = useAppSelector((state) => state.seat.lockedSeatNumbers);
+
+  const basePrice = currentShow.price || 300;
+  const getTierPrice = (category: 'VIP' | 'EXECUTIVE' | 'NORMAL', multiplier: number) => {
+    const match = seats.find((s) => s.category === category);
+    return `₹${match ? match.price : Math.round(basePrice * multiplier)}`;
+  };
 
   const tiers = [
     {
       title: 'VIP RECLINERS',
-      price: '₹480',
+      price: getTierPrice('VIP', 1.6),
       badge: 'Plush Leather & Footrest',
       icon: Crown,
       badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
@@ -25,7 +32,7 @@ export default function SeatGrid() {
     },
     {
       title: 'EXECUTIVE PRIME',
-      price: '₹375',
+      price: getTierPrice('EXECUTIVE', 1.25),
       badge: 'Prime Viewing Angle',
       icon: Sparkles,
       badgeColor: 'text-sky-400 bg-sky-500/10 border-sky-500/30',
@@ -33,7 +40,7 @@ export default function SeatGrid() {
     },
     {
       title: 'NORMAL CLASS',
-      price: '₹300',
+      price: getTierPrice('NORMAL', 1),
       badge: 'Comfort Seating',
       badgeColor: 'text-zinc-400 bg-zinc-800/60 border-zinc-700/40',
       rows: ['C', 'B', 'A'],

@@ -9,6 +9,7 @@ interface SeatState {
   seats: FrontendSeat[];
   selectedSeatNumbers: string[]; // Seats the user is clicking on
   lockedSeatNumbers: string[];   // Seats successfully locked in Redis
+  confirmedSeatNumbers: string[]; // Seats preserved for booking confirmation modal
   lockExpiresAt: string | null;  // ISO timestamp of 8-minute TTL expiry
   lockTimeRemaining: number;     // Remaining seconds for live countdown
   userId: string;
@@ -44,6 +45,7 @@ const initialState: SeatState = {
   seats: [],
   selectedSeatNumbers: [],
   lockedSeatNumbers: [],
+  confirmedSeatNumbers: [],
   lockExpiresAt: null,
   lockTimeRemaining: 0,
   userId: getPersistentUserId(),
@@ -66,6 +68,7 @@ export const seatSlice = createSlice({
       state.currentShow = action.payload;
       state.selectedSeatNumbers = [];
       state.lockedSeatNumbers = [];
+      state.confirmedSeatNumbers = [];
       state.lockTimeRemaining = 0;
       state.lockError = null;
       state.bookingSuccess = null;
@@ -185,9 +188,11 @@ export const seatSlice = createSlice({
     resetSelections: (state) => {
       state.selectedSeatNumbers = [];
       state.lockedSeatNumbers = [];
+      state.confirmedSeatNumbers = [];
       state.lockExpiresAt = null;
       state.lockTimeRemaining = 0;
       state.lockError = null;
+      state.bookingSuccess = null;
       if (typeof window !== 'undefined') {
         localStorage.removeItem('bms_active_lock');
       }
@@ -216,12 +221,15 @@ export const seatSlice = createSlice({
     setBookingSuccess: (state, action: PayloadAction<string | null>) => {
       state.bookingSuccess = action.payload;
       if (action.payload) {
+        state.confirmedSeatNumbers = [...state.lockedSeatNumbers];
         state.selectedSeatNumbers = [];
         state.lockedSeatNumbers = [];
         state.lockTimeRemaining = 0;
         if (typeof window !== 'undefined') {
           localStorage.removeItem('bms_active_lock');
         }
+      } else {
+        state.confirmedSeatNumbers = [];
       }
     },
   },

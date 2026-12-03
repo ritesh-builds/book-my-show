@@ -16,7 +16,11 @@ import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.Date;
 import java.util.UUID;
 
@@ -26,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
 
     private static final String SECRET_KEY = "movie-ticket-booking-secret-key-for-jwt-signing-256-bit";
     private static final long EXPIRATION_TIME_MS = 24 * 60 * 60 * 1000;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
 
@@ -33,12 +38,50 @@ public class AuthServiceImpl implements AuthService {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * Generates a salted SHA-256 hash formatted as {@code base64(salt):base64(digest)}.
+     */
+    public static String hashPassword(String rawPassword) {
+        byte[] salt = new byte[16];
+        SECURE_RANDOM.nextBytes(salt);
+        byte[] digest = sha256(salt, rawPassword);
+        return Base64.getEncoder().encodeToString(salt) + ":" + Base64.getEncoder().encodeToString(digest);
+    }
+
+    private static boolean verifyPassword(String rawPassword, String storedHash) {
+        if (rawPassword == null || storedHash == null) {
+            return false;
+        }
+        String[] parts = storedHash.split(":", 2);
+        if (parts.length != 2) {
+            return false;
+        }
+        try {
+            byte[] salt = Base64.getDecoder().decode(parts[0]);
+            byte[] expectedDigest = Base64.getDecoder().decode(parts[1]);
+            byte[] actualDigest = sha256(salt, rawPassword);
+            return MessageDigest.isEqual(expectedDigest, actualDigest);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private static byte[] sha256(byte[] salt, String rawPassword) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(salt);
+            return md.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 algorithm unavailable", e);
+        }
+    }
+
     @Override
     public AuthResponse login(AuthRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
-        if (!user.getPasswordHash().equals(request.getPassword())) {
+        if (!verifyPassword(request.getPassword(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid email or password");
         }
 
@@ -55,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
                 .id("u_" + UUID.randomUUID().toString().substring(0, 8))
                 .name(request.getName())
                 .email(request.getEmail().toLowerCase().trim())
-                .passwordHash(request.getPassword())
+                .passwordHash(hashPassword(request.getPassword()))
                 .phone(request.getPhone())
                 .role("CUSTOMER")
                 .createdAt(LocalDateTime.now())

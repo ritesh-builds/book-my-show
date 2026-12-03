@@ -62,11 +62,15 @@ export default function HomePage() {
   const [activeFilter, setActiveFilter] = useState('HOT');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 1. Restore cached city from localStorage or default to Karnal
+  // 1. Restore cached city from localStorage (or default to Karnal) & read ?q= search param
   useEffect(() => {
     const saved = localStorage.getItem('bms_selected_city');
     if (saved) {
       setSelectedCity(saved);
+    }
+    const qParam = new URLSearchParams(window.location.search).get('q');
+    if (qParam) {
+      setSearchQuery(qParam);
     }
   }, []);
 
@@ -133,8 +137,8 @@ export default function HomePage() {
       if (!matchTitle && !matchGenre && !matchFormat && !matchLang) return false;
     }
 
-    // 2. Category Filter
-    if (activeFilter === 'HOT') return m.isHot;
+    // 2. Category Filter (searching ignores default HOT limit so all 100 movies are searchable)
+    if (activeFilter === 'HOT' && !searchQuery.trim()) return m.isHot;
     if (activeFilter === 'IMAX') return m.shows.some((s) => s.format.includes('IMAX'));
     if (activeFilter === 'ACTION') return m.genre.includes('Action');
     if (activeFilter === 'DRAMA') return m.genre.includes('Drama');
@@ -149,7 +153,12 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#08090c] text-slate-900 dark:text-zinc-100 flex flex-col selection:bg-rose-500 selection:text-white transition-colors">
       {/* 1. Global Navigation Bar */}
-      <Navbar selectedCity={selectedCity} onCityChange={setSelectedCity} />
+      <Navbar
+        selectedCity={selectedCity}
+        onCityChange={setSelectedCity}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
 
       {/* 2. Hero Movie Spotlight Banner */}
       {heroShow && (
