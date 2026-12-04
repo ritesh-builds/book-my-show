@@ -170,7 +170,7 @@ export default function ConcurrencySimulator() {
                 Seat <span className="text-rose-400 font-bold">{result.targetSeat}</span> was locked by{' '}
                 <span className="text-emerald-400 font-bold">{result.winnerUserId}</span> in {result.fastestWinnerMs}ms via{' '}
                 <code className="text-zinc-300 bg-zinc-800 px-1 py-0.5 rounded">
-                  SET seat_lock:{show.id}:{result.targetSeat} EX 480 NX
+                  SET lock:show:{show.id}:seat:{result.targetSeat} EX 600 NX
                 </code>
                 . All other 29 requests received instant 409 Conflict.
               </p>
@@ -186,7 +186,7 @@ export default function ConcurrencySimulator() {
             <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
             <span>Target Seat: <strong className="text-white">{targetSeat}</strong></span>
           </div>
-          <span className="text-zinc-500">Atomic SET NX EX 480</span>
+          <span className="text-zinc-500">Atomic SET NX EX 600</span>
         </div>
       )}
     </div>

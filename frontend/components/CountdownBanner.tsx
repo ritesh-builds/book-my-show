@@ -5,7 +5,7 @@
 import React, { useState, useEffect } from 'react';
 import { Timer, AlertTriangle, ShieldCheck, XCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store';
-import { decrementTimer, releaseLockSuccess } from '../store/seatSlice';
+import { decrementTimer, releaseLockSuccess, setLockError } from '../store/seatSlice';
 import { unlockSeatsApi } from '../lib/api';
 
 export default function CountdownBanner() {
@@ -30,8 +30,14 @@ export default function CountdownBanner() {
     if (lockedSeats.length === 0) return;
     setIsReleasing(true);
     try {
-      await unlockSeatsApi(show.id, lockedSeats, userId);
-      dispatch(releaseLockSuccess());
+      const res = await unlockSeatsApi(show.id, lockedSeats, userId);
+      if (res.success) {
+        dispatch(releaseLockSuccess());
+      } else {
+        dispatch(setLockError(res.error || 'Failed to release seat locks'));
+      }
+    } catch (err: any) {
+      dispatch(setLockError(err?.message || 'Error releasing seat locks'));
     } finally {
       setIsReleasing(false);
     }
@@ -44,7 +50,7 @@ export default function CountdownBanner() {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
   const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-  const percentLeft = Math.max(0, Math.min(100, (remainingSeconds / 480) * 100));
+  const percentLeft = Math.max(0, Math.min(100, (remainingSeconds / 600) * 100));
 
   return (
     <div className="w-full max-w-3xl mx-auto my-3 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-950/40 via-[#181410] to-amber-950/40 border border-amber-500/40 p-4 shadow-xl backdrop-blur-md">
@@ -64,7 +70,7 @@ export default function CountdownBanner() {
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Held via atomic Redis Lock (`SET NX EX 480`). Complete payment before timeout.
+              Held via atomic Redis Lock (`SET NX EX 600`). Complete payment before timeout.
             </p>
           </div>
         </div>

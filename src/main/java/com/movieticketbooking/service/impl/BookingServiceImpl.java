@@ -47,7 +47,9 @@ public class BookingServiceImpl implements BookingService {
 
         String bookingRef = "MTB-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         int basePrice = show.getPrice() != null ? show.getPrice() : 250;
-        int totalAmount = request.getSeatIds().size() * basePrice;
+        int totalAmount = request.getSeatIds().stream()
+                .mapToInt(seatId -> ShowServiceImpl.resolveSeatPrice(seatId, basePrice))
+                .sum();
 
         Booking saved;
         Object monitor = showBookingMonitors.computeIfAbsent(request.getShowId(), k -> new Object());

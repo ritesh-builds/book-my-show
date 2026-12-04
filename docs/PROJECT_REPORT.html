@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Report - BookMyShow Distributed Movie Ticket Booking System | UIET MDU Rohtak</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 0;
+      background: #e5e7eb;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #111827;
+      font-size: 11pt;
+      line-height: 1.48;
+    }
+
+    .no-print {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 999;
+      display: flex;
+      gap: 10px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      font-size: 12px;
+      align-items: center;
+    }
+
+    .no-print button {
+      background: #e11d48;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .no-print button:hover {
+      background: #be123c;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 20px auto;
+      padding: 12mm;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-frame {
+      flex: 1;
+      border: 1.2px solid #111827;
+      padding: 14mm 14mm 10mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 273mm;
+    }
+
+    .page-content {
+      flex: 1;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 10pt;
+      color: #111827;
+      padding-top: 8px;
+    }
+
+    h1.cover-uni {
+      text-align: center;
+      font-size: 14.5pt;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 8px 0 4px 0;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    h2.cover-type {
+      text-align: center;
+      font-size: 15pt;
+      font-weight: 700;
+      margin: 28px 0 6px 0;
+      text-transform: uppercase;
+    }
+
+    .cover-on {
+      text-align: center;
+      font-size: 11pt;
+      margin: 0 0 10px 0;
+    }
+
+    h2.cover-title {
+      text-align: center;
+      font-size: 15pt;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      text-transform: uppercase;
+      line-height: 1.38;
+    }
+
+    p.cover-subtitle {
+      text-align: center;
+      font-size: 11pt;
+      color: #1f2937;
+      margin: 0 auto 32px auto;
+      max-width: 90%;
+      line-height: 1.45;
+    }
+
+    .cover-session {
+      text-align: center;
+      font-size: 11pt;
+      margin: 34px 0 60px 0;
+      line-height: 1.65;
+    }
+
+    .two-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-top: 30px;
+      font-size: 10.5pt;
+      line-height: 1.5;
+    }
+
+    .two-col .left {
+      width: 48%;
+    }
+
+    .two-col .right {
+      width: 48%;
+      text-align: right;
+    }
+
+    .u-bold {
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    h2.doc-heading {
+      text-align: center;
+      font-size: 14.5pt;
+      font-weight: 700;
+      margin: 4px 0 18px 0;
+      text-transform: uppercase;
+    }
+
+    h2.chapter-title {
+      font-size: 14.5pt;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 4px;
+    }
+
+    h3.sec-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 14px 0 6px 0;
+      color: #111827;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 6px 0;
+      font-size: 9.5pt;
+    }
+
+    th, td {
+      border: 1px solid #374151;
+      padding: 5.5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #e5e7eb;
+      font-weight: 700;
+    }
+
+    .table-caption, .fig-caption {
+      text-align: center;
+      font-style: italic;
+      font-size: 9.5pt;
+      margin: 4px 0 12px 0;
+      color: #1f2937;
+    }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 70px;
+      font-size: 10pt;
+    }
+
+    .sig-box {
+      width: 42%;
+    }
+
+    .sig-box.right {
+      text-align: right;
+    }
+
+    .sig-line {
+      border-top: 1px solid #111827;
+      padding-top: 5px;
+      margin-top: 40px;
+    }
+
+    pre.code-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #334155;
+      padding: 8px 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.4pt;
+      line-height: 1.38;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 6px 0 12px 0;
+      border-radius: 3px;
+    }
+
+    code.inline {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.2pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .diagram-box {
+      margin: 8px 0 4px 0;
+      text-align: center;
+    }
+
+    .index-ch {
+      font-weight: 700;
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    .index-sub {
+      padding-left: 22px;
+      margin: 1px 0;
+      font-size: 10.2pt;
+    }
+
+    .callout-problem {
+      font-style: italic;
+      margin: 8px 0 10px 0;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print">
+    <span>UIET MDU Project Report &bull; Ritesh Kumar (2414055)</span>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- ==================== PAGE 1: COVER PAGE ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h1 class="cover-uni">
+          UNIVERSITY INSTITUTE OF ENGINEERING &amp; TECHNOLOGY<br />
+          MAHARSHI DAYANAND UNIVERSITY<br />
+          ROHTAK
+        </h1>
+
+        <h2 class="cover-type">PROJECT REPORT</h2>
+        <div class="cover-on">ON</div>
+
+        <h2 class="cover-title">
+          BOOKMYSHOW: HIGH-CONCURRENCY DISTRIBUTED<br />
+          MOVIE TICKET BOOKING SYSTEM
+        </h2>
+
+        <p class="cover-subtitle">
+          Java 21 Virtual Threads, Atomic Redis Seat Locking, 3-State Circuit Breaker,<br />
+          Pan-India Catalog Engine, and Interactive Next.js Booking Interface
+        </p>
+
+        <div class="cover-session">
+          SESSION 2024&ndash;2028<br />
+          5th SEMESTER
+        </div>
+
+        <div class="two-col" style="margin-top: 70px;">
+          <div class="left">
+            <div class="u-bold">SUBMITTED TO</div>
+            <strong>Mr. Dheeraj Sahani</strong><br />
+            Faculty Guide<br />
+            Department of Computer Science and Engineering<br />
+            UIET, MDU, Rohtak
+          </div>
+          <div class="right">
+            <div class="u-bold">SUBMITTED BY</div>
+            <strong>RITESH KUMAR</strong><br />
+            University Roll No.: 2414055<br />
+            B.Tech. Computer Science and Engineering<br />
+            Class: CSE-A
+          </div>
+        </div>
+      </div>
+      <div class="page-footer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: CERTIFICATE ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">CERTIFICATE</h2>
+
+        <p>
+          This is to certify that the Project Report entitled <strong>&ldquo;BookMyShow: High-Concurrency Distributed
+          Movie Ticket Booking System&rdquo;</strong> is a bonafide record of the academic software engineering and
+          system design project work carried out by <strong>Ritesh Kumar</strong>, University Roll No. <strong>2414055</strong>,
+          a student of the <strong>5th Semester</strong> of the Bachelor of Technology programme in Computer Science and
+          Engineering (Section <strong>CSE-A</strong>) at the University Institute of Engineering &amp; Technology, Maharshi
+          Dayanand University, Rohtak, in partial fulfilment of the requirements prescribed by the University for the
+          award of the degree.
+        </p>
+
+        <p style="margin-top: 12px;">
+          The work presented in this report demonstrates practical design and implementation of a multi-tier web platform
+          addressing flash-traffic concurrency, distributed seat reservation locks using Redis, fault tolerance through a
+          circuit breaker pattern, and full-stack cloud deployment.
+        </p>
+
+        <p style="margin-top: 12px;">
+          The report was prepared during the academic session 2024&ndash;2028 under the guidance of the undersigned.
+          The work presented in this report has been carried out by the candidate and, to the best of our knowledge,
+          is original and has not been submitted elsewhere for the award of any other degree or diploma.
+        </p>
+
+        <div class="sig-row" style="margin-top: 120px;">
+          <div class="sig-box">
+            <div class="sig-line">
+              <strong>Mr. Dheeraj Sahani</strong><br />
+              Faculty Guide<br />
+              Department of CSE<br />
+              UIET, MDU, Rohtak
+            </div>
+          </div>
+          <div class="sig-box right">
+            <div class="sig-line">
+              <strong>Head of Department</strong><br />
+              Department of CSE<br />
+              UIET, MDU, Rohtak
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer">- 2 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: DECLARATION ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">DECLARATION</h2>
+
+        <p>
+          I, <strong>Ritesh Kumar</strong>, bearing University Roll Number <strong>2414055</strong>, a student of B.Tech.
+          Computer Science and Engineering (<strong>CSE-A</strong>), <strong>5th Semester</strong>, UIET, Maharshi Dayanand
+          University, Rohtak, hereby declare that the project report entitled <strong>&ldquo;BookMyShow: High-Concurrency
+          Distributed Movie Ticket Booking System&rdquo;</strong>, submitted in partial fulfilment of the requirements for
+          the award of Bachelor of Technology, is an original work carried out by me during the academic session
+          2024&ndash;2028 under the guidance of <strong>Mr. Dheeraj Sahani</strong>, Department of Computer Science and
+          Engineering.
+        </p>
+
+        <p style="margin-top: 12px;">I further declare that:</p>
+        <ol>
+          <li>
+            This work has not been submitted, in part or in full, to any other university or institution for the award of
+            any degree, diploma, or certificate.
+          </li>
+          <li>
+            All libraries, frameworks, documentation, and technical references used have been duly acknowledged in the
+            Bibliography.
+          </li>
+          <li>
+            The architecture, backend services, frontend components, load tests, and results presented in this report
+            are the outcome of my own engineering efforts, except where explicitly cited.
+          </li>
+          <li>
+            I have adhered to the principles of academic honesty and have reported observed system benchmarks accurately.
+          </li>
+        </ol>
+
+        <p style="margin-top: 10px;">
+          I understand that any violation of the above will be treated as an act of academic misconduct and I shall be
+          liable for action as per the rules of the institute.
+        </p>
+
+        <div style="margin-top: 40px;">
+          Place: Rohtak<br />
+          Date: ____ / ____ / 2026
+        </div>
+
+        <div style="text-align: right; margin-top: 60px;">
+          Signature of the Student<br />
+          <strong>(Ritesh Kumar)</strong><br />
+          Roll No.: 2414055<br />
+          Class: CSE-A
+        </div>
+      </div>
+      <div class="page-footer">- 3 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: ACKNOWLEDGEMENT ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">ACKNOWLEDGEMENT</h2>
+
+        <p>
+          I would like to express my sincere gratitude to everyone who supported and guided me throughout the design,
+          development, testing, and documentation of this project.
+        </p>
+
+        <p style="margin-top: 12px;">
+          I am deeply thankful to my faculty guide, <strong>Mr. Dheeraj Sahani</strong>, Department of Computer Science
+          and Engineering, UIET, MDU Rohtak, for his continuous guidance, constructive reviews, and encouragement at
+          every stage of the project. His feedback helped shape the system architecture, database/caching design, and
+          technical rigor of this report.
+        </p>
+
+        <p style="margin-top: 12px;">
+          I extend my sincere thanks to the Head of the Department and all faculty members of the Department of Computer
+          Science and Engineering, UIET, MDU Rohtak, for providing the laboratory environment, foundational courses in
+          Operating Systems, Database Management Systems, and Computer Networks that made this distributed engineering
+          project possible.
+        </p>
+
+        <p style="margin-top: 12px;">
+          Finally, I thank my parents, family members, and classmates of CSE-A for their constant moral support and
+          collaborative discussions during debugging and load-testing sessions.
+        </p>
+
+        <div style="text-align: right; margin-top: 80px;">
+          <strong>Ritesh Kumar</strong><br />
+          Roll No.: 2414055<br />
+          B.Tech. CSE-A (5th Semester)
+        </div>
+      </div>
+      <div class="page-footer">- 4 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 5: ABSTRACT ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">ABSTRACT</h2>
+
+        <p>
+          Online entertainment ticketing platforms experience extreme traffic spikes during marquee movie releases, where
+          hundreds of concurrent users attempt to reserve the same theater seats within milliseconds. Conventional
+          request-blocking servers and uncached database row checks frequently suffer from thread exhaustion, high tail
+          latency, and double-booking race conditions.
+        </p>
+
+        <p style="margin-top: 10px;">
+          This project presents a production-style <strong>BookMyShow Distributed Movie Ticket Booking System</strong>
+          architected around a <strong>Java 21 + Spring Boot 3.4.1</strong> primary backend with Virtual Threads enabled,
+          <strong>Redis 7</strong> for atomic distributed seat locking, a secondary <strong>Fastify v5 (Node.js)</strong>
+          benchmark reference engine, and a <strong>Next.js 16 + Redux Toolkit</strong> interactive booking frontend.
+        </p>
+
+        <p style="margin-top: 10px;">
+          Read-heavy catalog discovery across <strong>73 Indian cities</strong>, <strong>42 multiplexes</strong>, and
+          <strong>100 shows</strong> (partitioned into Top 25 Hot Tier and 75 Catalog Tier shows) is served from memory/cache
+          with sub-2ms average response times. Write contention during seat reservation is serialized via atomic Redis
+          <code class="inline">SET NX EX 600</code> commands, multi-seat rollback on partial failure, per-show synchronized
+          booking confirmation guards, and salted SHA-256 authentication with JWT tokens. A 3-state Circuit Breaker
+          (<code class="inline">CLOSED</code>, <code class="inline">OPEN</code>, <code class="inline">HALF_OPEN</code>) ensures graceful degradation when Redis is
+          unreachable. Grafana k6 load tests confirm <strong>12,827 req/s</strong> sustained read throughput and
+          <strong>zero double bookings</strong> when 200 virtual users contend for the same seat simultaneously.
+        </p>
+
+        <p style="margin-top: 14px;">
+          <strong>Keywords:</strong> Distributed Locking, Java 21 Virtual Threads, Redis SET NX EX, Circuit Breaker,
+          Cache-Aside Pattern, Concurrency Control, Next.js, System Design, Load Testing.
+        </p>
+      </div>
+      <div class="page-footer">- 5 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 6: INDEX ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">INDEX</h2>
+
+        <div class="index-ch">CHAPTER 1: INTRODUCTION</div>
+        <div class="index-sub">1.1 Project Background &amp; Engineering Focus</div>
+        <div class="index-sub">1.2 Project Summary Details</div>
+        <div class="index-sub">1.3 Phase-Wise Work Summary</div>
+        <div class="index-sub">1.4 Learning Outcomes</div>
+        <div class="index-sub">1.5 Overview of the Project</div>
+        <div class="index-sub">1.6 Problem Statement</div>
+        <div class="index-sub">1.7 Motivation</div>
+        <div class="index-sub">1.8 Objectives</div>
+        <div class="index-sub">1.9 Scope</div>
+
+        <div class="index-ch">CHAPTER 2: SYSTEM ANALYSIS &amp; FEASIBILITY STUDY</div>
+        <div class="index-sub">2.1 Existing vs. Proposed System</div>
+        <div class="index-sub">2.2 Proposed System Architecture</div>
+        <div class="index-sub">2.3 Feasibility Study</div>
+        <div class="index-sub">2.4 Software Process Model</div>
+
+        <div class="index-ch">CHAPTER 3: SYSTEM REQUIREMENTS</div>
+        <div class="index-sub">3.1 Hardware Requirements</div>
+        <div class="index-sub">3.2 Software Requirements</div>
+        <div class="index-sub">3.3 Functional Requirements</div>
+        <div class="index-sub">3.4 Non-Functional Requirements</div>
+
+        <div class="index-ch">CHAPTER 4: SYSTEM DESIGN</div>
+        <div class="index-sub">4.1 System Architecture</div>
+        <div class="index-sub">4.2 Data Flow, Cache-Aside &amp; Lock Flow</div>
+        <div class="index-sub">4.3 Entity Relationship Design</div>
+        <div class="index-sub">4.4 Domain Schema &amp; State Storage</div>
+        <div class="index-sub">4.5 REST API Design</div>
+
+        <div class="index-ch">CHAPTER 5: MODULE DESCRIPTION</div>
+        <div class="index-sub">5.1 &ndash; 5.6 Core Application Modules</div>
+
+        <div class="index-ch">CHAPTER 6: IMPLEMENTATION</div>
+        <div class="index-sub">6.1 Project Folder Structure</div>
+        <div class="index-sub">6.2 &ndash; 6.6 Key Implementation Sections</div>
+
+        <div class="index-ch">CHAPTER 7: TESTING &amp; BENCHMARK RESULTS</div>
+        <div class="index-sub">7.1 Testing Strategy</div>
+        <div class="index-sub">7.2 Verification Test Cases</div>
+        <div class="index-sub">7.3 Load Test Benchmarks &amp; UI Output Screens</div>
+
+        <div class="index-ch">CHAPTER 8: SECURITY, LIMITATIONS &amp; FUTURE SCOPE</div>
+        <div class="index-sub">8.1 Security and Privacy Considerations</div>
+        <div class="index-sub">8.2 Limitations</div>
+        <div class="index-sub">8.3 Future Scope</div>
+
+        <div class="index-ch">CHAPTER 9: CONCLUSION &amp; BIBLIOGRAPHY</div>
+      </div>
+      <div class="page-footer">- 6 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 7: LIST OF ABBREVIATIONS ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="doc-heading">LIST OF ABBREVIATIONS</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Abbreviation</th>
+              <th>Full Form</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ACID</td><td>Atomicity, Consistency, Isolation, Durability</td></tr>
+            <tr><td>API</td><td>Application Programming Interface</td></tr>
+            <tr><td>B.Tech.</td><td>Bachelor of Technology</td></tr>
+            <tr><td>CORS</td><td>Cross-Origin Resource Sharing</td></tr>
+            <tr><td>CSE</td><td>Computer Science and Engineering</td></tr>
+            <tr><td>DTO</td><td>Data Transfer Object</td></tr>
+            <tr><td>GPS</td><td>Global Positioning System</td></tr>
+            <tr><td>HTTP(S)</td><td>HyperText Transfer Protocol (Secure)</td></tr>
+            <tr><td>JSON</td><td>JavaScript Object Notation</td></tr>
+            <tr><td>JVM</td><td>Java Virtual Machine</td></tr>
+            <tr><td>JWT</td><td>JSON Web Token</td></tr>
+            <tr><td>MDU</td><td>Maharshi Dayanand University</td></tr>
+            <tr><td>NX / EX</td><td>Not Exists / Expiry (Redis Atomic Options)</td></tr>
+            <tr><td>PM2</td><td>Process Manager 2 (Node.js Cluster Manager)</td></tr>
+            <tr><td>REST</td><td>Representational State Transfer</td></tr>
+            <tr><td>RPS</td><td>Requests Per Second</td></tr>
+            <tr><td>RTK</td><td>Redux Toolkit</td></tr>
+            <tr><td>SHA-256</td><td>Secure Hash Algorithm 256-bit</td></tr>
+            <tr><td>TTL</td><td>Time To Live</td></tr>
+            <tr><td>UI / UIET</td><td>User Interface / University Institute of Engineering and Technology</td></tr>
+            <tr><td>VU</td><td>Virtual User (Grafana k6 Load Generator)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">- 7 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 8: CHAPTER 1 (1.1 - 1.4) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 1: INTRODUCTION</h2>
+
+        <h3 class="sec-title">1.1 Project Background &amp; Engineering Focus</h3>
+        <p>
+          This project was designed and built as an end-to-end <strong>System Design &amp; Full-Stack Engineering</strong>
+          initiative at the Department of Computer Science and Engineering, UIET, MDU Rohtak. Rather than creating a
+          simple CRUD application, the engineering focus was solving real distributed-systems problems: preventing
+          double bookings under heavy flash traffic, handling Redis cache outages gracefully, scaling API throughput
+          using Java 21 Virtual Threads, and visually proving race-condition safety from a live web UI.
+        </p>
+
+        <h3 class="sec-title">1.2 Project Details</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">Particular</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Name of the Student</td><td>Ritesh Kumar (University Roll No. 2414055)</td></tr>
+            <tr><td>Class / Semester</td><td>B.Tech. Computer Science and Engineering (CSE-A), 5th Semester</td></tr>
+            <tr><td>Academic Session</td><td>2024&ndash;2028</td></tr>
+            <tr><td>Project Domain</td><td>Distributed Backend Engineering, System Design &amp; Full-Stack Web</td></tr>
+            <tr><td>Primary Stack</td><td>Java 21 LTS, Spring Boot 3.4.1, Redis 7, Next.js 16, Redux Toolkit</td></tr>
+            <tr><td>Secondary Reference Engine</td><td>Node.js 22+, Fastify v5, MongoDB 7, Elasticsearch 8.15 (Benchmarking)</td></tr>
+            <tr><td>Cloud Deployment</td><td>Vercel (Next.js Frontend) &amp; Render Docker Container (Java 21 API)</td></tr>
+            <tr><td>Faculty Guide</td><td>Mr. Dheeraj Sahani, Dept. of CSE, UIET, MDU Rohtak</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 1.1: Summary of the academic project</div>
+
+        <h3 class="sec-title">1.3 Phase-Wise Work Summary</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%;">Phase</th>
+              <th style="width: 32%;">Focus Area</th>
+              <th>Engineering Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Phase 1</td>
+              <td>Domain Modeling, Seed Catalog &amp; Discovery APIs</td>
+              <td>Designed clean layered Java architecture (<code class="inline">controller</code>, <code class="inline">service</code>, <code class="inline">repository</code>) and seeded 73 Indian cities, 42 cinemas, and 100 distinct shows.</td>
+            </tr>
+            <tr>
+              <td>Phase 2</td>
+              <td>Distributed Locking, Circuit Breaker &amp; Virtual Threads</td>
+              <td>Implemented Redis <code class="inline">SET NX EX 600</code> atomic locks, multi-seat rollback, 3-state Circuit Breaker fallback, and Java 21 Virtual Threads.</td>
+            </tr>
+            <tr>
+              <td>Phase 3</td>
+              <td>Next.js UI, Race Simulator, k6 Load Tests &amp; Security</td>
+              <td>Built 100-seat dynamic UI, 30-VU browser race simulator, k6 benchmarks, salted SHA-256 auth, and deployed to Render + Vercel.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 1.2: Phase-wise work carried out during project development</div>
+
+        <h3 class="sec-title">1.4 Learning Outcomes</h3>
+        <ul>
+          <li>Hands-on mastery of distributed concurrency control using atomic Redis keys and TTL expiration.</li>
+          <li>Understanding JVM Virtual Threads (<code class="inline">spring.threads.virtual.enabled=true</code>) vs single-threaded Event Loops.</li>
+          <li>Implementing resilience patterns (3-State Circuit Breaker and graceful degradation to in-memory stores).</li>
+          <li>Conducting scientific load testing with Grafana k6 and analyzing throughput (RPS), p95 latency, and JVM heap usage.</li>
+          <li>Hardening full-stack security using salted SHA-256 hashing, JWT verification, and lock ownership checks.</li>
+        </ul>
+      </div>
+      <div class="page-footer">- 8 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 9: CHAPTER 1 (1.5 - 1.9) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h3 class="sec-title">1.5 Overview of the Project</h3>
+        <p>
+          BookMyShow is a Pan-India movie discovery and distributed seat reservation platform. Users select their city
+          manually or via hybrid GPS/IP geolocation, filter across 100 shows spanning Hindi, English, Punjabi, Tamil,
+          Telugu, Kannada, and Malayalam cinema, inspect a live 100-seat auditorium layout divided into Normal, Executive,
+          and VIP Recliner tiers, lock seats atomically for 10 minutes, and confirm tickets after ownership validation.
+          An integrated Concurrency Simulator lets reviewers test 30 simultaneous seat-lock requests directly from the
+          browser.
+        </p>
+
+        <h3 class="sec-title">1.6 Problem Statement</h3>
+        <p>When thousands of users book tickets simultaneously for blockbuster releases, traditional systems fail in four ways:</p>
+        <ul>
+          <li><strong>Race Conditions (Double Booking):</strong> Naive &ldquo;check availability then update row&rdquo; logic lets two concurrent transactions reserve the exact same seat.</li>
+          <li><strong>Database Lock Contention:</strong> Heavy SQL row locks stall read traffic (browsing movies and seat maps) when write traffic spikes.</li>
+          <li><strong>Single Point of Failure:</strong> Tightly coupled cache dependencies cause total outage if Redis restarts or loses connectivity.</li>
+          <li><strong>Abandoned Holds:</strong> Without automatic TTL expiry, users who close their browser mid-checkout leave seats permanently blocked.</li>
+        </ul>
+        <p class="callout-problem">
+          Core problem addressed: How can a booking engine sustain high-throughput discovery traffic while guaranteeing
+          zero double bookings, instant conflict detection, and graceful fault tolerance during cache outages?
+        </p>
+
+        <h3 class="sec-title">1.7 Motivation</h3>
+        <ul>
+          <li>Ticketing platforms represent one of the clearest real-world intersections of read scaling and strict write linearizability.</li>
+          <li>Comparing Java 21 Virtual Threads directly against Node.js Fastify provides measurable, data-backed engineering insight.</li>
+          <li>Building a visual Concurrency Race Simulator makes an abstract backend lock concept immediately demonstrable in viva and demos.</li>
+          <li>Practicing clean layered architecture, security hardening, and cloud deployment prepares for production software engineering roles.</li>
+        </ul>
+
+        <h3 class="sec-title">1.8 Objectives</h3>
+        <ul>
+          <li>To build a layered Java 21 + Spring Boot 3.4 REST API with Virtual Threads and Tomcat burst tuning.</li>
+          <li>To seed a rich Pan-India catalog of 73 cities, 42 multiplexes, and 100 distinct shows (25 Hot Tier + 75 Catalog Tier).</li>
+          <li>To guarantee zero double bookings via atomic Redis <code class="inline">SET NX EX 600</code> locks, rollback, and booking ownership checks.</li>
+          <li>To implement a 3-state Circuit Breaker (<code class="inline">CLOSED</code> / <code class="inline">OPEN</code> / <code class="inline">HALF_OPEN</code>) with <code class="inline">ConcurrentHashMap</code> fallback.</li>
+          <li>To build a Next.js 16 + Redux UI with dynamic seat pricing, countdown timer, geolocation, and 30-VU race testing.</li>
+          <li>To benchmark API throughput and race safety using Grafana k6.</li>
+        </ul>
+
+        <h3 class="sec-title">1.9 Scope</h3>
+        <p>
+          <strong>In Scope:</strong> City and cinema discovery, 100-show live search and filtering, 100-seat tiered grid,
+          atomic 10-minute seat locking and manual release, lock-verified booking confirmation, salted SHA-256 JWT auth,
+          Prometheus metrics, Swagger docs, and k6 benchmarks.
+        </p>
+        <p>
+          <strong>Out of Scope (Current Version):</strong> Live third-party banking settlement (uses simulated payment gateway
+          hooks), ticket PDF/QR email SMTP delivery, and persistent cloud database migrations across container restarts.
+        </p>
+      </div>
+      <div class="page-footer">- 9 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 10: CHAPTER 2 ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 2: SYSTEM ANALYSIS &amp; FEASIBILITY STUDY</h2>
+
+        <h3 class="sec-title">2.1 Existing vs. Proposed System</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Traditional Approach</th>
+              <th style="width: 36%;">Mechanism</th>
+              <th>Key Drawbacks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Naive Check-Then-Write</td>
+              <td>Reads seat status via SQL <code class="inline">SELECT</code> then issues <code class="inline">UPDATE</code></td>
+              <td>Race window allows two parallel threads to both read <code class="inline">AVAILABLE</code> and double-book.</td>
+            </tr>
+            <tr>
+              <td>Pessimistic DB Locks</td>
+              <td>Locks DB rows for entire 10-minute checkout window</td>
+              <td>Exhausts DB connection pools; crashes catalog browsing under flash load.</td>
+            </tr>
+            <tr>
+              <td>Classic OS Thread Pools</td>
+              <td>Spawns ~200 heavy OS threads blocking on I/O waits</td>
+              <td>High context-switching overhead and thread starvation above moderate RPS.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 2.1: Limitations of conventional booking implementations</div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Aspect</th>
+              <th style="width: 36%;">Existing / Naive Systems</th>
+              <th>Proposed System</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Catalog Reads</td><td>Direct DB queries on every browse request</td><td>In-memory / Redis Hot-Tier Cache-Aside (&lt; 2 ms latency)</td></tr>
+            <tr><td>Seat Concurrency</td><td>DB row locks or unsafe check-then-set</td><td>Atomic Redis <code class="inline">SET NX EX 600</code> + multi-seat rollback</td></tr>
+            <tr><td>Cache Failure Mode</td><td>Unhandled exceptions crash booking endpoint</td><td>3-State Circuit Breaker auto-falls back to <code class="inline">memoryLocks</code></td></tr>
+            <tr><td>Concurrency Runtime</td><td>Fixed OS platform thread pool</td><td>Java 21 Virtual Threads across all CPU cores</td></tr>
+            <tr><td>Booking Verification</td><td>Trusts client payload directly</td><td>Per-show synchronized guard checks booked set + lock owner</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 2.2: Existing versus proposed system comparison</div>
+
+        <h3 class="sec-title">2.2 Proposed System Architecture</h3>
+        <p>
+          The proposed system decouples read discovery from write contention. Catalog endpoints read directly from
+          thread-safe memory structures (<code class="inline">CopyOnWriteArrayList</code> and <code class="inline">ConcurrentHashMap</code>),
+          while temporary holds execute single-round-trip atomic locks in Redis with a 600-second TTL. Multi-seat
+          bookings are all-or-nothing: partial lock failure rolls back prior locks immediately. During final payment
+          confirmation, a per-show monitor verifies lock ownership before marking seats permanently booked.
+        </p>
+
+        <h3 class="sec-title">2.3 Feasibility Study</h3>
+        <p>
+          <strong>Technical Feasibility:</strong> Built entirely on proven open-source runtimes (Java 21 LTS, Spring Boot
+          3.4.1, Redis 7, Next.js 16) with full Docker containerization and offline-capable Maven packaging.
+        </p>
+        <p>
+          <strong>Economic Feasibility:</strong> Zero software licensing costs; free-tier cloud deployment on Vercel
+          (frontend) and Render (Dockerized Java API) keeps operational cost at zero for academic evaluation.
+        </p>
+        <p>
+          <strong>Operational Feasibility:</strong> Interactive UI provides automatic city detection, guided seat tier legends,
+          live countdown timers, and a one-click Race Simulator requiring zero technical setup by end users.
+        </p>
+
+        <h3 class="sec-title">2.4 Software Process Model</h3>
+        <p>An Agile Incremental model was used across three verifiable iterations:</p>
+        <table>
+          <thead>
+            <tr><th style="width: 15%;">Increment</th><th style="width: 25%;">Focus</th><th>Deliverable</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Core Domain &amp; Catalog</td><td>73 cities, 42 cinemas, 100 shows, REST controllers, GlobalExceptionHandler</td></tr>
+            <tr><td>2</td><td>Concurrency &amp; Resilience</td><td>Atomic Redis locks, Circuit Breaker, Virtual Threads, Salted Auth, Lock Ownership Guard</td></tr>
+            <tr><td>3</td><td>Frontend &amp; Verification</td><td>Next.js 16 UI, Race Simulator, k6 Benchmarks, Docker, Render &amp; Vercel Deployment</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 2.3: Incremental development deliverables</div>
+
+        <div class="diagram-box">
+          <svg width="100%" height="58" viewBox="0 0 640 58" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#1e293b" />
+              </marker>
+            </defs>
+            <rect x="6" y="10" width="84" height="36" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="48" y="32" text-anchor="middle" font-size="11" font-family="Arial">Plan</text>
+            <line x1="90" y1="28" x2="112" y2="28" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr1)"/>
+
+            <rect x="115" y="10" width="84" height="36" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="157" y="32" text-anchor="middle" font-size="11" font-family="Arial">Design</text>
+            <line x1="199" y1="28" x2="221" y2="28" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr1)"/>
+
+            <rect x="224" y="10" width="88" height="36" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="268" y="32" text-anchor="middle" font-size="11" font-family="Arial">Implement</text>
+            <line x1="312" y1="28" x2="334" y2="28" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr1)"/>
+
+            <rect x="337" y="10" width="84" height="36" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="379" y="32" text-anchor="middle" font-size="11" font-family="Arial">k6 Test</text>
+            <line x1="421" y1="28" x2="443" y2="28" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr1)"/>
+
+            <rect x="446" y="10" width="84" height="36" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="488" y="32" text-anchor="middle" font-size="11" font-family="Arial">Review</text>
+            <line x1="530" y1="28" x2="552" y2="28" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr1)"/>
+
+            <rect x="555" y="10" width="80" height="36" rx="6" fill="#ecfdf5" stroke="#065f46" stroke-width="1.3"/>
+            <text x="595" y="26" text-anchor="middle" font-size="10" font-family="Arial">Next</text>
+            <text x="595" y="39" text-anchor="middle" font-size="10" font-family="Arial">Increment</text>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 2.1: Incremental software development cycle</div>
+      </div>
+      <div class="page-footer">- 10 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 11: CHAPTER 3 ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 3: SYSTEM REQUIREMENTS</h2>
+
+        <h3 class="sec-title">3.1 Hardware Requirements</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 24%;">Component</th><th style="width: 38%;">Minimum</th><th>Recommended</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Processor</td><td>Dual-Core Intel i3 / Ryzen 3</td><td>Multi-Core Intel i5 / Ryzen 5 or higher</td></tr>
+            <tr><td>RAM</td><td>4 GB</td><td>8 GB &ndash; 16 GB (for concurrent Docker + IDE + k6)</td></tr>
+            <tr><td>Storage</td><td>5 GB free disk space</td><td>15 GB free SSD space</td></tr>
+            <tr><td>Network</td><td>Localhost loopback / Internet for deployment</td><td>Broadband for Vercel, Render &amp; Geolocation APIs</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 3.1: Hardware requirements</div>
+
+        <h3 class="sec-title">3.2 Software Requirements</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 28%;">Category</th><th>Technology / Tool</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Operating System</td><td>Windows 10/11, Ubuntu Linux 22.04+, or macOS</td></tr>
+            <tr><td>Primary Backend</td><td>Java 21 LTS, Spring Boot 3.4.1, Apache Maven 3.9+, Lombok 1.18.42</td></tr>
+            <tr><td>Secondary Reference Backend</td><td>Node.js 22+, Fastify v5, TypeScript, MongoDB 7, Elasticsearch 8.15</td></tr>
+            <tr><td>Distributed Lock &amp; Cache</td><td>Redis 7 (via Spring Data Redis <code class="inline">StringRedisTemplate</code> + <code class="inline">ConcurrentHashMap</code> fallback)</td></tr>
+            <tr><td>Frontend Framework</td><td>Next.js 16 (App Router / Turbopack), React 19, Redux Toolkit, TailwindCSS</td></tr>
+            <tr><td>API Docs &amp; Observability</td><td>Springdoc OpenAPI / Swagger UI 2.7.0, Prometheus <code class="inline">/metrics</code>, Grafana</td></tr>
+            <tr><td>Testing &amp; DevOps</td><td>Grafana k6, Docker / Docker Compose, Git/GitHub, Render, Vercel</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 3.2: Software requirements</div>
+
+        <h3 class="sec-title">3.3 Functional Requirements</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 12%;">ID</th><th>Requirement Specification</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FR-01</td><td>The system shall list 73 Indian cities and allow multiplex filtering by city ID.</td></tr>
+            <tr><td>FR-02</td><td>The system shall support auto-detecting user city via Browser GPS or IP geolocation.</td></tr>
+            <tr><td>FR-03</td><td>The system shall expose 100 distinct shows, partitioned into Top 25 Hot Tier and 75 Catalog Tier shows, with live text/language/format search.</td></tr>
+            <tr><td>FR-04</td><td>The system shall render a 100-seat (Rows A&ndash;J x 10) theater grid with dynamic Normal (1.0x), Executive (1.25x), and VIP (1.6x) tier prices.</td></tr>
+            <tr><td>FR-05</td><td>The system shall atomically lock selected seats for 600 seconds using Redis <code class="inline">SET NX EX</code>, rolling back all acquired locks on partial failure.</td></tr>
+            <tr><td>FR-06</td><td>The system shall allow users to manually release active locks and recover locks across browser refreshes.</td></tr>
+            <tr><td>FR-07</td><td>The system shall verify active lock ownership and unbooked status atomically inside a per-show monitor before confirming bookings.</td></tr>
+            <tr><td>FR-08</td><td>The system shall support user registration and login using salted SHA-256 hashes and 24-hour JWT tokens without exposing <code class="inline">passwordHash</code>.</td></tr>
+            <tr><td>FR-09</td><td>The system shall fall back cleanly to <code class="inline">memoryLocks</code> via a 3-state Circuit Breaker when Redis is unavailable.</td></tr>
+            <tr><td>FR-10</td><td>The system shall provide an interactive 30-VU Concurrency Race Simulator directly in the booking UI.</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 3.3: Functional requirements</div>
+
+        <h3 class="sec-title">3.4 Non-Functional Requirements</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 22%;">Category</th><th>Requirement</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Performance</td><td>Sustained read throughput &gt; 10,000 req/s on Java 21 Virtual Threads with p95 latency &lt; 20 ms locally.</td></tr>
+            <tr><td>Consistency</td><td>Zero double bookings under concurrent flash-sale contention (1 winner, N-1 HTTP 409 conflicts).</td></tr>
+            <tr><td>Fault Tolerance</td><td>Redis outage must trigger <code class="inline">OPEN</code> state cooldown (10s) instead of blocking request threads.</td></tr>
+            <tr><td>Security</td><td>Salted SHA-256 credentials, constant-time <code class="inline">MessageDigest.isEqual</code>, <code class="inline">@JsonIgnore</code>, and HTTP security headers.</td></tr>
+            <tr><td>Maintainability</td><td>Strict separation between <code class="inline">controller</code>, <code class="inline">service</code>, <code class="inline">repository</code>, <code class="inline">bootstrap</code>, and <code class="inline">exception</code> packages.</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 3.4: Non-Functional requirements</div>
+      </div>
+      <div class="page-footer">- 11 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 12: CHAPTER 4 (4.1 - 4.2) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 4: SYSTEM DESIGN</h2>
+
+        <h3 class="sec-title">4.1 System Architecture</h3>
+        <p>
+          The system uses a cleanly layered distributed architecture separating the Next.js 16 Client UI, the Java 21 +
+          Spring Boot 3.4 REST API running on Virtual Threads, the In-Memory Seed Store for sub-2ms catalog reads,
+          and Redis 7 protected by a 3-State Circuit Breaker for atomic write coordination.
+        </p>
+
+        <div class="diagram-box">
+          <svg width="100%" height="150" viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#1e293b" />
+              </marker>
+            </defs>
+            <!-- Top Row -->
+            <rect x="10" y="10" width="180" height="52" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="1.3"/>
+            <text x="100" y="29" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">Next.js 16 + Redux UI</text>
+            <text x="100" y="44" text-anchor="middle" font-size="9.5" font-family="Arial">Catalog, 100-Seat Grid, GPS,</text>
+            <text x="100" y="56" text-anchor="middle" font-size="9.5" font-family="Arial">30-VU Race Simulator</text>
+
+            <line x1="190" y1="36" x2="225" y2="36" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr2)"/>
+
+            <rect x="228" y="10" width="195" height="52" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.3"/>
+            <text x="325" y="29" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">Java 21 Spring Boot API</text>
+            <text x="325" y="44" text-anchor="middle" font-size="9.5" font-family="Arial">Virtual Threads + Tomcat Tuning</text>
+            <text x="325" y="56" text-anchor="middle" font-size="9.5" font-family="Arial">JWT Auth, Metrics, Swagger</text>
+
+            <line x1="423" y1="36" x2="458" y2="36" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr2)"/>
+
+            <rect x="461" y="10" width="169" height="52" rx="6" fill="#ecfdf5" stroke="#065f46" stroke-width="1.3"/>
+            <text x="545" y="29" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">InMemorySeedStore</text>
+            <text x="545" y="44" text-anchor="middle" font-size="9.5" font-family="Arial">73 Cities, 42 Cinemas,</text>
+            <text x="545" y="56" text-anchor="middle" font-size="9.5" font-family="Arial">100 Shows, Bookings Map</text>
+
+            <!-- Vertical Arrow from API to Circuit Breaker -->
+            <line x1="325" y1="62" x2="325" y2="86" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr2)"/>
+
+            <!-- Bottom Row -->
+            <rect x="228" y="89" width="195" height="50" rx="6" fill="#fff1f2" stroke="#9f1239" stroke-width="1.3"/>
+            <text x="325" y="107" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">SeatLockService + Breaker</text>
+            <text x="325" y="121" text-anchor="middle" font-size="9.5" font-family="Arial">CLOSED / OPEN / HALF_OPEN</text>
+            <text x="325" y="133" text-anchor="middle" font-size="9.5" font-family="Arial">ConcurrentHashMap Fallback</text>
+
+            <line x1="423" y1="114" x2="458" y2="114" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr2)"/>
+
+            <rect x="461" y="89" width="169" height="50" rx="6" fill="#ffe4e6" stroke="#881337" stroke-width="1.3"/>
+            <text x="545" y="108" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">Redis 7 Cache &amp; Locks</text>
+            <text x="545" y="122" text-anchor="middle" font-size="9.5" font-family="Arial">SET NX EX 600 Atomic Keys</text>
+            <text x="545" y="134" text-anchor="middle" font-size="9.5" font-family="Arial">Fastify Hot-Tier Cache-Aside</text>
+
+            <rect x="10" y="89" width="180" height="50" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.3"/>
+            <text x="100" y="108" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial">Integrations &amp; Telemetry</text>
+            <text x="100" y="122" text-anchor="middle" font-size="9.5" font-family="Arial">Email / WhatsApp / Razorpay</text>
+            <text x="100" y="134" text-anchor="middle" font-size="9.5" font-family="Arial">Prometheus /metrics &amp; Grafana</text>
+            <line x1="228" y1="114" x2="193" y2="114" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr2)"/>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 4.1: High-level architecture of the Movie Ticket Booking System</div>
+
+        <h3 class="sec-title">4.2 Data Flow, Cache-Aside &amp; Lock Acquisition</h3>
+        <p><strong>Catalog Discovery / Cache-Aside Flow:</strong></p>
+        <div class="diagram-box">
+          <svg width="100%" height="48" viewBox="0 0 640 48" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="110" height="34" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="61" y="27" text-anchor="middle" font-size="9.5">Client Request</text>
+            <line x1="116" y1="23" x2="132" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="135" y="6" width="122" height="34" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="196" y="21" text-anchor="middle" font-size="9.5">Check RAM / Redis</text>
+            <text x="196" y="33" text-anchor="middle" font-size="9">Hot Tier Cache</text>
+            <line x1="257" y1="23" x2="273" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="276" y="6" width="122" height="34" rx="5" fill="#ecfdf5" stroke="#065f46"/>
+            <text x="337" y="21" text-anchor="middle" font-size="9.5">Hit: Return &lt; 2ms</text>
+            <text x="337" y="33" text-anchor="middle" font-size="9">Miss: Query DB</text>
+            <line x1="398" y1="23" x2="414" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="417" y="6" width="108" height="34" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="471" y="21" text-anchor="middle" font-size="9.5">Populate Cache</text>
+            <text x="471" y="33" text-anchor="middle" font-size="9">with TTL</text>
+            <line x1="525" y1="23" x2="541" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="544" y="6" width="90" height="34" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="589" y="27" text-anchor="middle" font-size="9.5">JSON Response</text>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 4.2: Read-path Cache-Aside data flow</div>
+
+        <p><strong>Concurrent Seat Reservation &amp; Booking Confirmation Flow:</strong></p>
+        <div class="diagram-box">
+          <svg width="100%" height="48" viewBox="0 0 640 48" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="96" height="34" rx="5" fill="#fef3c7" stroke="#78350f"/>
+            <text x="52" y="21" text-anchor="middle" font-size="9">Select Seats</text>
+            <text x="52" y="33" text-anchor="middle" font-size="9">POST /lock</text>
+            <line x1="100" y1="23" x2="112" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="115" y="6" width="122" height="34" rx="5" fill="#fff1f2" stroke="#9f1239"/>
+            <text x="176" y="21" text-anchor="middle" font-size="9">Booked Check +</text>
+            <text x="176" y="33" text-anchor="middle" font-size="9">SET NX EX 600</text>
+            <line x1="237" y1="23" x2="249" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="252" y="6" width="122" height="34" rx="5" fill="#fff1f2" stroke="#9f1239"/>
+            <text x="313" y="21" text-anchor="middle" font-size="9">Fail? Rollback +</text>
+            <text x="313" y="33" text-anchor="middle" font-size="9">Return HTTP 409</text>
+            <line x1="374" y1="23" x2="386" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="389" y="6" width="122" height="34" rx="5" fill="#ecfdf5" stroke="#065f46"/>
+            <text x="450" y="21" text-anchor="middle" font-size="9">Pay &amp; Confirm:</text>
+            <text x="450" y="33" text-anchor="middle" font-size="9">Verify Lock Owner</text>
+            <line x1="511" y1="23" x2="523" y2="23" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arr2)"/>
+            <rect x="526" y="6" width="110" height="34" rx="5" fill="#ecfdf5" stroke="#065f46"/>
+            <text x="581" y="21" text-anchor="middle" font-size="9">Mark BOOKED +</text>
+            <text x="581" y="33" text-anchor="middle" font-size="9">Notify User</text>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 4.3: Atomic reservation, rollback, and verified booking flow</div>
+
+        <table>
+          <thead>
+            <tr><th style="width: 32%;">Design Decision</th><th>Architectural Rationale</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Java 21 Virtual Threads</td><td>Eliminates ~200 OS thread bottlenecks; allows clean synchronous handlers to sustain 12,827 req/s.</td></tr>
+            <tr><td>Atomic <code class="inline">SET NX EX 600</code> + Rollback</td><td>Single-command mutual exclusion per seat; partial batch contention releases earlier locks instantly.</td></tr>
+            <tr><td>3-State Redis Circuit Breaker</td><td>Prevents 250ms Redis timeouts from cascading during cache outages; fails over in &lt; 1ms to <code class="inline">memoryLocks</code>.</td></tr>
+            <tr><td>Per-Show Synchronized Confirm</td><td>Guarantees check-booked + check-lock-owner + mark-booked executes atomically per show.</td></tr>
+            <tr><td>Unified Tier Price Helper</td><td>Shared <code class="inline">resolveSeatPrice</code> helper guarantees exact INR parity between SeatGrid, Checkout, and Booking record.</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 4.1: Key architectural design decisions</div>
+      </div>
+      <div class="page-footer">- 12 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 13: CHAPTER 4 (4.3 - 4.5) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h3 class="sec-title">4.3 Entity Relationship Design</h3>
+        <p>
+          The domain model comprises six primary entities: <strong>City</strong>, <strong>Cinema</strong>,
+          <strong>Show</strong>, <strong>Seat</strong>, <strong>User</strong>, and <strong>Booking</strong>. Each city hosts
+          multiple multiplex cinemas; each cinema runs multiple shows; each show renders a 100-seat tiered grid and
+          links to confirmed user bookings.
+        </p>
+
+        <div class="diagram-box">
+          <svg width="100%" height="128" viewBox="0 0 640 128" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="125" height="50" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="70" y="25" text-anchor="middle" font-size="10" font-weight="bold">CITY</text>
+            <text x="70" y="38" text-anchor="middle" font-size="8.5">id, name, state</text>
+            <text x="70" y="50" text-anchor="middle" font-size="8.5">lat, lng</text>
+            <line x1="133" y1="33" x2="165" y2="33" stroke="#1e293b" stroke-width="1.3" marker-end="url(#arr2)"/>
+            <text x="149" y="27" text-anchor="middle" font-size="8.5">1:N</text>
+
+            <rect x="168" y="8" width="135" height="50" rx="5" fill="#eff6ff" stroke="#1e3a8a"/>
+            <text x="235" y="25" text-anchor="middle" font-size="10" font-weight="bold">CINEMA</text>
+            <text x="235" y="38" text-anchor="middle" font-size="8.5">id, name, cityId</text>
+            <text x="235" y="50" text-anchor="middle" font-size="8.5">address, totalScreens</text>
+            <line x1="303" y1="33" x2="335" y2="33" stroke="#1e293b" stroke-width="1.3" marker-end="url(#arr2)"/>
+            <text x="319" y="27" text-anchor="middle" font-size="8.5">1:N</text>
+
+            <rect x="338" y="8" width="140" height="50" rx="5" fill="#fef3c7" stroke="#78350f"/>
+            <text x="408" y="25" text-anchor="middle" font-size="10" font-weight="bold">SHOW</text>
+            <text x="408" y="38" text-anchor="middle" font-size="8.5">id, movie, cinemaId, price</text>
+            <text x="408" y="50" text-anchor="middle" font-size="8.5">language, format, isHot</text>
+            <line x1="478" y1="33" x2="508" y2="33" stroke="#1e293b" stroke-width="1.3" marker-end="url(#arr2)"/>
+            <text x="493" y="27" text-anchor="middle" font-size="8.5">1:100</text>
+
+            <rect x="511" y="8" width="121" height="50" rx="5" fill="#ecfdf5" stroke="#065f46"/>
+            <text x="571" y="25" text-anchor="middle" font-size="10" font-weight="bold">SEAT</text>
+            <text x="571" y="38" text-anchor="middle" font-size="8.5">seatNumber, row, price</text>
+            <text x="571" y="50" text-anchor="middle" font-size="8.5">category, status, lockedBy</text>
+
+            <rect x="80" y="74" width="165" height="48" rx="5" fill="#f1f5f9" stroke="#334155"/>
+            <text x="162" y="91" text-anchor="middle" font-size="10" font-weight="bold">USER</text>
+            <text x="162" y="104" text-anchor="middle" font-size="8.5">id, name, email, role</text>
+            <text x="162" y="116" text-anchor="middle" font-size="8.5">passwordHash (@JsonIgnore)</text>
+
+            <line x1="245" y1="98" x2="328" y2="98" stroke="#1e293b" stroke-width="1.3" marker-end="url(#arr2)"/>
+            <text x="286" y="92" text-anchor="middle" font-size="8.5">books (1:N)</text>
+
+            <rect x="332" y="74" width="210" height="48" rx="5" fill="#fff1f2" stroke="#9f1239"/>
+            <text x="437" y="91" text-anchor="middle" font-size="10" font-weight="bold">BOOKING</text>
+            <text x="437" y="104" text-anchor="middle" font-size="8.5">id, bookingRef, showId, userId, seatIds</text>
+            <text x="437" y="116" text-anchor="middle" font-size="8.5">totalAmount, status, paymentMethod, bookedAt</text>
+
+            <line x1="408" y1="58" x2="408" y2="73" stroke="#1e293b" stroke-width="1.3" marker-end="url(#arr2)"/>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 4.4: Domain Entity Relationship Diagram</div>
+
+        <h3 class="sec-title">4.4 Domain Schema &amp; State Storage</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 20%;">Model / Store</th><th style="width: 44%;">Key Fields</th><th>Storage Mechanism</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>City (73 records)</td><td><code class="inline">id, name, state, lat, lng</code></td><td><code class="inline">CopyOnWriteArrayList</code> (InMemorySeedStore)</td></tr>
+            <tr><td>Cinema (42 records)</td><td><code class="inline">id, name, cityId, address, totalScreens</code></td><td><code class="inline">CopyOnWriteArrayList</code> indexed by <code class="inline">cityId</code></td></tr>
+            <tr><td>Show (100 records)</td><td><code class="inline">id, movie, cinemaId, screenNo, format, price, isHot</code></td><td><code class="inline">CopyOnWriteArrayList</code> (25 Hot + 75 Catalog)</td></tr>
+            <tr><td>User</td><td><code class="inline">id, name, email, passwordHash (@JsonIgnore), phone, role</code></td><td><code class="inline">ConcurrentHashMap&lt;String, User&gt;</code></td></tr>
+            <tr><td>Seat Locks</td><td>Key: <code class="inline">lock:show:&lt;showId&gt;:seat:&lt;seatId&gt;</code>, Val: <code class="inline">userId</code></td><td>Redis <code class="inline">SET NX EX 600</code> + <code class="inline">memoryLocks</code></td></tr>
+            <tr><td>Bookings</td><td><code class="inline">id, bookingRef, showId, userId, seatIds, totalAmount</code></td><td><code class="inline">ConcurrentHashMap</code> + <code class="inline">bookedSeatsByShow</code></td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 4.2: Core data entities and storage adapters</div>
+
+        <h3 class="sec-title">4.5 REST API Design</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 10%;">Method</th><th style="width: 34%;">Endpoint</th><th style="width: 12%;">Auth</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GET</td><td><code class="inline">/api/v1/health</code></td><td>Public</td><td>JVM heap, uptime, request count, Redis status</td></tr>
+            <tr><td>GET</td><td><code class="inline">/metrics</code></td><td>Public</td><td>Prometheus text metrics (<code class="inline">bms_http_requests_total</code>)</td></tr>
+            <tr><td>GET</td><td><code class="inline">/api/v1/cities</code></td><td>Public</td><td>List all 73 Pan-India seeded cities</td></tr>
+            <tr><td>GET</td><td><code class="inline">/api/v1/cities/{cityId}/cinemas</code></td><td>Public</td><td>Get cinemas operating in a given city</td></tr>
+            <tr><td>GET</td><td><code class="inline">/api/v1/shows</code> / <code class="inline">/trending</code></td><td>Public</td><td>List all 100 shows or Top 25 Hot Tier shows</td></tr>
+            <tr><td>GET</td><td><code class="inline">/api/v1/shows/{showId}/seats</code></td><td>Public</td><td>100-seat map merged with live Redis locks &amp; booked set</td></tr>
+            <tr><td>POST</td><td><code class="inline">/api/v1/shows/{showId}/lock</code></td><td>Public</td><td>Atomic 600s lock acquisition with batch rollback</td></tr>
+            <tr><td>POST</td><td><code class="inline">/api/v1/shows/{showId}/unlock</code></td><td>Public</td><td>Owner-verified manual release of held locks</td></tr>
+            <tr><td>POST</td><td><code class="inline">/api/v1/bookings/confirm</code></td><td>Public</td><td>Verify unbooked + lock ownership, book &amp; notify</td></tr>
+            <tr><td>POST</td><td><code class="inline">/api/v1/auth/login</code> &amp; <code class="inline">/register</code></td><td>Public</td><td>Salted SHA-256 verification &amp; 24h JWT issuance</td></tr>
+            <tr><td>GET</td><td><code class="inline">/api/v1/auth/me</code></td><td>Bearer</td><td>Validate JWT and return authenticated user profile</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 4.3: Primary Java 21 REST API endpoints</div>
+      </div>
+      <div class="page-footer">- 13 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 14: CHAPTER 5 ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 5: MODULE DESCRIPTION</h2>
+        <p>The system is modularized into six loosely coupled backend and frontend subsystems:</p>
+
+        <h3 class="sec-title">5.1 City Discovery &amp; Geolocation Module</h3>
+        <ul>
+          <li>Seeds 73 Indian cities covering all 22 Haryana districts, 8 Tier-1 metros, 21 state capitals, 8 Union Territories, and 14 major hubs alongside 42 multiplexes.</li>
+          <li>Frontend <code class="inline">location.ts</code> performs hybrid IP geolocation on startup and exact HTML5 GPS reverse-geocoding inside <code class="inline">CityModal</code>, matching nearest cities cleanly.</li>
+        </ul>
+
+        <h3 class="sec-title">5.2 Show Catalog &amp; Dynamic Seat Map Module</h3>
+        <ul>
+          <li>Maintains 100 distinct shows (Top 25 Hot Tier + 75 Catalog Tier) with real-time search across movie titles, genres, formats (IMAX, 3D, 4DX), and regional languages.</li>
+          <li><code class="inline">ShowServiceImpl</code> constructs the 10x10 matrix (Rows <code class="inline">A&ndash;C</code> Normal 1.0x, <code class="inline">D&ndash;G</code> Executive 1.25x, <code class="inline">H&ndash;J</code> VIP 1.6x), merging live Redis lock owners and permanent bookings.</li>
+        </ul>
+
+        <h3 class="sec-title">5.3 Atomic Redis Seat Lock &amp; 3-State Circuit Breaker Module</h3>
+        <ul>
+          <li><code class="inline">SeatLockServiceImpl</code> rejects already-booked seats immediately, then attempts Redis <code class="inline">setIfAbsent</code> (<code class="inline">SET NX EX 600</code>) sequentially across requested seats.</li>
+          <li>If any seat encounters contention, previously locked seats in the batch are automatically rolled back before raising HTTP <code class="inline">409 Conflict</code>.</li>
+          <li>If Redis throws a connection/timeout error, the circuit transitions to <code class="inline">OPEN</code> for 10,000 ms, routing traffic to <code class="inline">ConcurrentHashMap</code> (<code class="inline">memoryLocks</code>), then sends a single <code class="inline">HALF_OPEN</code> recovery probe after cooldown.</li>
+        </ul>
+
+        <h3 class="sec-title">5.4 Booking Confirmation &amp; Notification Module</h3>
+        <ul>
+          <li><code class="inline">BookingServiceImpl</code> acquires a per-show synchronization monitor, validates every seat is unbooked, verifies the caller owns an active lock on each seat, calculates tier pricing via <code class="inline">ShowServiceImpl.resolveSeatPrice</code>, persists the <code class="inline">MTB-*</code> booking, releases Redis locks, and triggers <code class="inline">EmailService</code> &amp; <code class="inline">WhatsAppService</code> adapters.</li>
+        </ul>
+
+        <h3 class="sec-title">5.5 JWT Authentication &amp; Observability Module</h3>
+        <ul>
+          <li><code class="inline">AuthServiceImpl</code> hashes passwords with 16-byte <code class="inline">SecureRandom</code> salt + SHA-256 and validates logins with constant-time <code class="inline">MessageDigest.isEqual</code>. <code class="inline">@JsonIgnore</code> ensures <code class="inline">passwordHash</code> is never serialized.</li>
+          <li><code class="inline">RequestMetricsFilter</code> increments atomic request counters exposed via <code class="inline">/metrics</code> for Prometheus scraping.</li>
+        </ul>
+
+        <h3 class="sec-title">5.6 Frontend Booking, Timer &amp; Concurrency Simulator Module</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 26%;">UI Component</th><th>Responsibility</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inline">Navbar.tsx</code> &amp; <code class="inline">CityModal.tsx</code></td><td>Global live search (<code class="inline">?q=</code> routing), GPS city modal, Auth dialog, and dark/light switcher</td></tr>
+            <tr><td><code class="inline">SeatGrid.tsx</code> &amp; <code class="inline">Header.tsx</code></td><td>100-seat interactive matrix with dynamic tier headers and live show switcher dropdown</td></tr>
+            <tr><td><code class="inline">CountdownBanner.tsx</code></td><td>600s real-time TTL ticker with localStorage refresh recovery and verified lock release</td></tr>
+            <tr><td><code class="inline">CheckoutBar.tsx</code></td><td>Atomic Reserve (10m) &rarr; Pay &amp; Confirm flow &rarr; preserved confirmation modal</td></tr>
+            <tr><td><code class="inline">ConcurrencySimulator.tsx</code></td><td>Fires 30 concurrent <code class="inline">POST /lock</code> calls via <code class="inline">Promise.all</code> to prove zero double bookings</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 5.1: Frontend UI components and responsibilities</div>
+      </div>
+      <div class="page-footer">- 14 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 15: CHAPTER 6 (6.1 - 6.3) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 6: IMPLEMENTATION</h2>
+
+        <h3 class="sec-title">6.1 Project Folder Structure</h3>
+        <pre class="code-block">book-my-show/
+|-- pom.xml                              # Java 21 + Spring Boot 3.4.1 configuration
+|-- Dockerfile                           # Eclipse Temurin 21 production container
+|-- src/main/java/com/movieticketbooking/
+|   |-- bootstrap/                       # DatabaseSeedBootstrap (73 cities, 42 cinemas, 100 shows)
+|   |-- config/                          # CorsConfig, RedisConfig, RequestMetricsFilter, SecurityHeaders
+|   |-- controller/                      # CityController, ShowController, BookingController, Auth, Metrics
+|   |-- dto/                             # ApiResponse, SeatMapResponse, LockSeatsRequest, Auth DTOs
+|   |-- exception/                       # GlobalExceptionHandler, ConflictException, AppException
+|   |-- integrations/                    # NotificationService (Email, WhatsApp), PaymentGateway (Razorpay)
+|   |-- model/                           # City, Cinema, Show, Seat, User (@JsonIgnore), Booking
+|   |-- repository/                      # Repository interfaces + InMemory adapters + InMemorySeedStore
+|   `-- service/impl/                    # SeatLockServiceImpl, BookingServiceImpl, ShowServiceImpl, Auth
+|-- frontend/
+|   |-- app/                             # page.tsx (Catalog + Search) &amp; book/[showId]/page.tsx
+|   |-- components/                      # Navbar, CityModal, AuthModal, SeatGrid, CheckoutBar, Simulator
+|   |-- lib/                             # api.ts, cinemas.ts, location.ts, movieMetadata.ts
+|   `-- store/                           # index.ts, seatSlice.ts, types.ts
+|-- backend-node/                        # Secondary Fastify v5 + MongoDB + Elasticsearch reference engine
+`-- scripts/load-testing/                # k6 throughput (1.api-test.js) &amp; race (2.seat-lock-race.js)</pre>
+
+        <h3 class="sec-title">6.2 Atomic Redis Seat Locking &amp; Multi-Seat Rollback (<code class="inline">SeatLockServiceImpl.java</code>)</h3>
+        <pre class="code-block">public void lockSeats(String showId, List&lt;String&gt; seatIds, String userId) {
+    Set&lt;String&gt; alreadyBooked = bookingRepository.getBookedSeats(showId);
+    for (String seatId : seatIds) {
+        if (alreadyBooked.contains(seatId)) {
+            throw new ConflictException("Seat " + seatId + " is already booked.");
+        }
+    }
+    List&lt;String&gt; acquiredLocks = new ArrayList&lt;&gt;();
+    for (String seatId : seatIds) {
+        String lockKey = buildLockKey(showId, seatId);
+        if (tryAcquireLock(lockKey, userId)) {
+            acquiredLocks.add(lockKey);
+        } else {
+            for (String rollbackKey : acquiredLocks) releaseLock(rollbackKey, userId);
+            throw new ConflictException("One or more selected seats are already locked or booked.");
+        }
+    }
+}</pre>
+
+        <h3 class="sec-title">6.3 3-State Redis Circuit Breaker (<code class="inline">SeatLockServiceImpl.java</code>)</h3>
+        <pre class="code-block">private StringRedisTemplate acquireRedisClient() {
+    StringRedisTemplate redisTemplate = redisTemplateProvider.getIfAvailable();
+    if (redisTemplate == null) return null;
+    CircuitState state = circuitState.get();
+    if (state == CircuitState.CLOSED) return redisTemplate;
+    if (state == CircuitState.OPEN) {
+        if (System.currentTimeMillis() &lt; openUntilEpochMs) return null; // Fail fast to memoryLocks
+        if (circuitState.compareAndSet(CircuitState.OPEN, CircuitState.HALF_OPEN)
+                &amp;&amp; halfOpenProbeInFlight.compareAndSet(false, true)) {
+            return redisTemplate; // Single probe checks Redis recovery
+        }
+        return null;
+    }
+    return null;
+}</pre>
+      </div>
+      <div class="page-footer">- 15 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 16: CHAPTER 6 (6.4 - 6.6) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h3 class="sec-title">6.4 Lock Ownership Guard &amp; Dynamic Pricing (<code class="inline">BookingServiceImpl.java</code>)</h3>
+        <pre class="code-block">Object monitor = showBookingMonitors.computeIfAbsent(request.getShowId(), k -&gt; new Object());
+synchronized (monitor) {
+    Set&lt;String&gt; alreadyBooked = bookingRepository.getBookedSeats(request.getShowId());
+    for (String seatId : request.getSeatIds()) {
+        if (alreadyBooked.contains(seatId)) {
+            throw new ConflictException("Seat " + seatId + " is already booked");
+        }
+    }
+    Map&lt;String, String&gt; lockOwners = seatLockService.getSeatLockStatus(request.getShowId(), request.getSeatIds());
+    for (String seatId : request.getSeatIds()) {
+        String owner = lockOwners.get(seatId);
+        if (owner == null) throw new ConflictException("Seat " + seatId + " lock has expired");
+        if (!owner.equals(request.getUserId())) {
+            throw new ConflictException("Seat " + seatId + " is currently locked by another user");
+        }
+    }
+    bookingRepository.markSeatsBooked(request.getShowId(), request.getSeatIds());
+    seatLockService.unlockSeats(request.getShowId(), request.getSeatIds(), request.getUserId());
+    saved = bookingRepository.save(booking);
+}</pre>
+
+        <h3 class="sec-title">6.5 Salted SHA-256 Authentication (<code class="inline">AuthServiceImpl.java</code>)</h3>
+        <pre class="code-block">public static String hashPassword(String rawPassword) {
+    byte[] salt = new byte[16];
+    SECURE_RANDOM.nextBytes(salt);
+    byte[] digest = sha256(salt, rawPassword);
+    return Base64.getEncoder().encodeToString(salt) + ":" + Base64.getEncoder().encodeToString(digest);
+}
+
+private static boolean verifyPassword(String rawPassword, String storedHash) {
+    String[] parts = storedHash.split(":", 2);
+    if (parts.length != 2) return false;
+    byte[] salt = Base64.getDecoder().decode(parts[0]);
+    byte[] expectedDigest = Base64.getDecoder().decode(parts[1]);
+    return MessageDigest.isEqual(expectedDigest, sha256(salt, rawPassword));
+}</pre>
+
+        <h3 class="sec-title">6.6 Browser 30-VU Concurrency Race Simulator (<code class="inline">ConcurrencySimulator.tsx</code>)</h3>
+        <pre class="code-block">const userPromises = Array.from({ length: 30 }, async (_, index) =&gt; {
+  const simulatedUserId = `sim-user-${index + 1}-${Math.random().toString(36).substring(2, 6)}`;
+  const reqStart = performance.now();
+  const res = await lockSeatsApi(show.id, [targetSeat], simulatedUserId);
+  return { userId: simulatedUserId, status: res.status, duration: Math.round(performance.now() - reqStart) };
+});
+const responses = await Promise.all(userPromises);
+const winners = responses.filter((r) =&gt; r.status === 200);   // Always 1
+const blocked = responses.filter((r) =&gt; r.status === 409);   // Always 29</pre>
+      </div>
+      <div class="page-footer">- 16 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 17: CHAPTER 7 (7.1 - 7.2) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 7: TESTING &amp; BENCHMARK RESULTS</h2>
+
+        <h3 class="sec-title">7.1 Testing Strategy</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 24%;">Testing Level</th><th style="width: 48%;">Scope Covered</th><th>Tools Used</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Build &amp; Type Verification</td><td>Next.js 16 production compilation, TypeScript checks, Java Maven compilation</td><td>Next.js Turbopack, Maven</td></tr>
+            <tr><td>REST API Verification</td><td>Cities, cinemas, 100 shows, seat maps, lock/unlock, booking &amp; auth flows</td><td>Swagger UI, HTTP Client</td></tr>
+            <tr><td>Load &amp; Throughput Test</td><td>300 virtual users sustained for 15 seconds hitting discovery endpoints</td><td>Grafana k6 (<code class="inline">1.api-test.js</code>)</td></tr>
+            <tr><td>Concurrency Race Test</td><td>200 concurrent virtual users contending for single seat <code class="inline">B6</code> simultaneously</td><td>Grafana k6 (<code class="inline">2.seat-lock-race.js</code>)</td></tr>
+            <tr><td>In-Browser UI &amp; Simulator</td><td>Live 30-VU race test, TTL refresh recovery, responsive mobile layout</td><td>Chrome DevTools, Simulator</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 7.1: Multi-layer testing strategy</div>
+
+        <h3 class="sec-title">7.2 Verification Test Cases</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 10%;">ID</th><th style="width: 34%;">Scenario Description</th><th style="width: 42%;">Expected Behaviour</th><th style="width: 14%;">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>TC-01</td><td>Fetch all seeded Indian cities</td><td>Returns all 73 Pan-India cities with coordinates</td><td>Pass</td></tr>
+            <tr><td>TC-02</td><td>Fetch cinemas for Karnal (<code class="inline">c_hr_karnal</code>)</td><td>Returns MovieMax Kessel Mall &amp; Superplex Cinemas</td><td>Pass</td></tr>
+            <tr><td>TC-03</td><td>Fetch all shows vs trending shows</td><td>Returns 100 total shows; <code class="inline">trending=true</code> returns 25 hot shows</td><td>Pass</td></tr>
+            <tr><td>TC-04</td><td>Live Navbar movie/language search</td><td>Filters across all 100 shows and supports <code class="inline">?q=</code> routing</td><td>Pass</td></tr>
+            <tr><td>TC-05</td><td>Inspect 100-seat dynamic grid</td><td>Displays 10 rows (A&ndash;J) with 1.0x, 1.25x, and 1.6x pricing</td><td>Pass</td></tr>
+            <tr><td>TC-06</td><td>Acquire single-seat Redis lock</td><td><code class="inline">SET NX EX 600</code> succeeds; returns <code class="inline">200 OK</code> &amp; 600s TTL</td><td>Pass</td></tr>
+            <tr><td>TC-07</td><td>Concurrent lock on same seat (200 VUs)</td><td>Exactly 1 winner (<code class="inline">200</code>) and 199 blocked (<code class="inline">409 Conflict</code>)</td><td>Pass</td></tr>
+            <tr><td>TC-08</td><td>Multi-seat partial contention</td><td>Rolls back already-locked seat in batch; returns <code class="inline">409</code></td><td>Pass</td></tr>
+            <tr><td>TC-09</td><td>Page reload during active 10m hold</td><td><code class="inline">restoreActiveLock</code> preserves timer and locked seats</td><td>Pass</td></tr>
+            <tr><td>TC-10</td><td>Manual release of locked seats</td><td>Deletes Redis keys only if owner matches and restores seat state</td><td>Pass</td></tr>
+            <tr><td>TC-11</td><td>Booking without holding lock</td><td><code class="inline">BookingServiceImpl</code> rejects with <code class="inline">409 Conflict</code></td><td>Pass</td></tr>
+            <tr><td>TC-12</td><td>Booking by another user who lacks lock</td><td>Ownership check fails with <code class="inline">409</code> preventing hijacking</td><td>Pass</td></tr>
+            <tr><td>TC-13</td><td>Confirm VIP seat booking</td><td>Backend computes 1.6x tier price and confirmation modal shows seats</td><td>Pass</td></tr>
+            <tr><td>TC-14</td><td>Login &amp; fetch <code class="inline">/api/v1/auth/me</code></td><td>Verifies salted SHA-256 hash; <code class="inline">@JsonIgnore</code> omits <code class="inline">passwordHash</code></td><td>Pass</td></tr>
+            <tr><td>TC-15</td><td>Redis offline fallback</td><td>Circuit breaker trips <code class="inline">OPEN</code> (10s) and uses <code class="inline">memoryLocks</code></td><td>Pass</td></tr>
+            <tr><td>TC-16</td><td>Frontend production TypeScript build</td><td><code class="inline">npm run build</code> compiles <code class="inline">/</code> and <code class="inline">/book/[showId]</code> with 0 errors</td><td>Pass</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 7.2: Functional, security, and concurrency test cases</div>
+      </div>
+      <div class="page-footer">- 17 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 18: CHAPTER 7 (7.3 BENCHMARKS & UI) ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h3 class="sec-title">7.3 Load Test Benchmarks &amp; Output Screens</h3>
+        <p>
+          Two quantitative Grafana k6 benchmarks were executed on the local backend environment: (1) a 300-VU sustained
+          API read throughput test comparing multi-core Java 21 + Virtual Threads against single-core Node.js Fastify,
+          and (2) a 200-VU simultaneous flash-sale seat lock contention test on seat <code class="inline">B6</code>.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Engine (300 VUs, 15s, 20ms sleep)</th>
+              <th>Total Reqs</th>
+              <th>Throughput</th>
+              <th>Avg Latency</th>
+              <th>p95 Latency</th>
+              <th>Failures</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Java 21 + Virtual Threads</strong> (All Cores)</td>
+              <td><strong>192,705</strong></td>
+              <td><strong>12,827 req/s</strong></td>
+              <td><strong>1.55 ms</strong></td>
+              <td><strong>5.66 ms</strong></td>
+              <td><strong>0 (0.00%)</strong></td>
+            </tr>
+            <tr>
+              <td>Fastify v5 (Single Core Event Loop)</td>
+              <td>70,698</td>
+              <td>4,695 req/s</td>
+              <td>43.25 ms</td>
+              <td>76.18 ms</td>
+              <td>18 drops</td>
+            </tr>
+            <tr>
+              <td>Fastify v5 (PM2 4-Core Cluster)</td>
+              <td>134,749</td>
+              <td>8,955 req/s</td>
+              <td>10.87 ms</td>
+              <td>29.63 ms</td>
+              <td>0.03%</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 7.3: API read throughput comparison (Grafana k6)</div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Race Scenario (<code class="inline">2.seat-lock-race.js</code>)</th>
+              <th>VUs / Reqs</th>
+              <th>Duration</th>
+              <th>Winner (200 OK)</th>
+              <th>Blocked (409)</th>
+              <th>Errors / Double Book</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>200 Users Attack Seat <code class="inline">B6</code> Simultaneously</td>
+              <td>200</td>
+              <td>0.6s</td>
+              <td><strong>Exactly 1</strong> (<code class="inline">User_53</code>)</td>
+              <td><strong>199</strong></td>
+              <td><strong>0 Errors / 0 Double</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 7.4: Flash-sale seat lock atomicity proof</div>
+
+        <p>
+          <strong>JVM Telemetry Observation:</strong> After processing 192,705+ requests, <code class="inline">/api/v1/health</code>
+          reported only <strong>92 MB</strong> used JVM heap memory out of 160 MB allocated across 40 active threads.
+        </p>
+
+        <div class="diagram-box" style="margin-top: 10px;">
+          <svg width="100%" height="145" viewBox="0 0 640 145" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="4" width="628" height="136" rx="6" fill="#0f172a" stroke="#334155"/>
+            <rect x="6" y="4" width="628" height="24" rx="6" fill="#1e293b"/>
+            <text x="18" y="20" fill="#ffffff" font-size="10" font-weight="bold">BookMyShow &bull; Kalki 2898 AD (MovieMax Kessel Mall, Karnal)</text>
+            <text x="618" y="20" text-anchor="end" fill="#34d399" font-size="9.5">Redis Live &bull; 09:42 Timer</text>
+
+            <rect x="24" y="36" width="290" height="96" rx="5" fill="#111827" stroke="#334155"/>
+            <text x="169" y="50" text-anchor="middle" fill="#94a3b8" font-size="8.5">CURVED IMAX SCREEN THIS WAY</text>
+            <text x="42" y="68" fill="#fbbf24" font-size="8.5">VIP (₹512):</text>
+            <rect x="108" y="59" width="16" height="13" rx="2" fill="#22c55e"/><text x="116" y="69" text-anchor="middle" fill="#fff" font-size="7.5">H1</text>
+            <rect x="128" y="59" width="16" height="13" rx="2" fill="#e11d48"/><text x="136" y="69" text-anchor="middle" fill="#fff" font-size="7.5">H2</text>
+            <rect x="148" y="59" width="16" height="13" rx="2" fill="#475569"/><text x="156" y="69" text-anchor="middle" fill="#fff" font-size="7.5">H3</text>
+            <text x="42" y="88" fill="#38bdf8" font-size="8.5">EXEC (₹400):</text>
+            <rect x="108" y="79" width="16" height="13" rx="2" fill="#1e293b" stroke="#64748b"/><text x="116" y="89" text-anchor="middle" fill="#cbd5e1" font-size="7.5">E1</text>
+            <rect x="128" y="79" width="16" height="13" rx="2" fill="#f59e0b"/><text x="136" y="89" text-anchor="middle" fill="#000" font-size="7.5">E2</text>
+            <rect x="148" y="79" width="16" height="13" rx="2" fill="#1e293b" stroke="#64748b"/><text x="156" y="89" text-anchor="middle" fill="#cbd5e1" font-size="7.5">E3</text>
+            <text x="42" y="108" fill="#94a3b8" font-size="8.5">NORM (₹320):</text>
+            <rect x="108" y="99" width="16" height="13" rx="2" fill="#1e293b" stroke="#64748b"/><text x="116" y="109" text-anchor="middle" fill="#cbd5e1" font-size="7.5">B5</text>
+            <rect x="128" y="99" width="16" height="13" rx="2" fill="#e11d48"/><text x="136" y="109" text-anchor="middle" fill="#fff" font-size="7.5">B6</text>
+            <text x="169" y="125" text-anchor="middle" fill="#94a3b8" font-size="8">Green=Selected | Amber=Held | Dark=Available | Red=Locked/Booked</text>
+
+            <rect x="330" y="36" width="286" height="96" rx="5" fill="#111827" stroke="#334155"/>
+            <text x="473" y="52" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="bold">30-VU Browser Race Simulator (Seat B5)</text>
+            <rect x="342" y="62" width="80" height="36" rx="4" fill="#064e3b" stroke="#10b981"/>
+            <text x="382" y="77" text-anchor="middle" fill="#6ee7b7" font-size="8">200 OK</text>
+            <text x="382" y="90" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">1 Winner</text>
+            <rect x="432" y="62" width="86" height="36" rx="4" fill="#4c0519" stroke="#f43f5e"/>
+            <text x="475" y="77" text-anchor="middle" fill="#fda4af" font-size="8">409 Conflict</text>
+            <text x="475" y="90" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">29 Blocked</text>
+            <rect x="528" y="62" width="76" height="36" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="566" y="77" text-anchor="middle" fill="#94a3b8" font-size="8">Double Book</text>
+            <text x="566" y="90" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">0 (Zero)</text>
+            <text x="473" y="118" text-anchor="middle" fill="#94a3b8" font-size="8">Atomic Command: SET lock:show:s_knl_1:seat:B5 EX 600 NX</text>
+          </svg>
+        </div>
+        <div class="fig-caption">Figure 7.1: Schematic representation of Seat Matrix UI &amp; 30-VU Concurrency Race Simulator</div>
+      </div>
+      <div class="page-footer">- 18 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 19: CHAPTER 8 ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 8: SECURITY, LIMITATIONS &amp; FUTURE SCOPE</h2>
+
+        <h3 class="sec-title">8.1 Security and Privacy Considerations</h3>
+        <table>
+          <thead>
+            <tr><th style="width: 30%;">Security Concern</th><th>Implemented Safeguard</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Password Storage</td><td>Salted SHA-256 (<code class="inline">16-byte SecureRandom</code> salt + digest) verified with <code class="inline">MessageDigest.isEqual</code>.</td></tr>
+            <tr><td>Credential Leakage in JSON</td><td><code class="inline">@JsonIgnore</code> on <code class="inline">User.passwordHash</code> prevents <code class="inline">/api/v1/auth/me</code> exposure.</td></tr>
+            <tr><td>Unauthorized Booking / Hijacking</td><td><code class="inline">createBooking</code> verifies active lock owner matches requesting <code class="inline">userId</code> inside synchronized monitor.</td></tr>
+            <tr><td>Unauthorized Lock Release</td><td><code class="inline">unlockSeats</code> deletes lock keys only when stored owner matches <code class="inline">request.getUserId()</code>.</td></tr>
+            <tr><td>HTTP Security &amp; CORS</td><td><code class="inline">SecurityHeadersFilter</code> enforces anti-sniffing/XSS headers; <code class="inline">CorsConfig</code> governs allowed origins.</td></tr>
+            <tr><td>Environment Secrets</td><td>Sensitive URLs (<code class="inline">REDIS_URL</code>, <code class="inline">NEXT_PUBLIC_API_URL</code>) injected via environment variables.</td></tr>
+          </tbody>
+        </table>
+        <div class="table-caption">Table 8.1: Security and privacy measures</div>
+
+        <h3 class="sec-title">8.2 Limitations</h3>
+        <ul>
+          <li><strong>In-Memory Persistence in Primary Java Container:</strong> Catalog and confirmed booking sets reside in <code class="inline">InMemorySeedStore</code> for ultra-low latency and free-tier Render deployment, so confirmed bookings reset on container cold restarts.</li>
+          <li><strong>Simulated Payment &amp; Notification Gateways:</strong> <code class="inline">RazorpayService</code>, <code class="inline">EmailService</code>, and <code class="inline">WhatsAppService</code> operate as integration stubs rather than live paid gateway accounts.</li>
+          <li><strong>Fixed Auditoria Geometry:</strong> Every show currently models a standardized 10x10 (100-seat) hall across three pricing tiers.</li>
+          <li><strong>Local Benchmark Environment:</strong> Reported k6 benchmarks reflect single-machine loopback runs across local CPU cores rather than multi-region cloud load generators.</li>
+        </ul>
+
+        <h3 class="sec-title">8.3 Future Scope</h3>
+        <ul>
+          <li>Persist bookings and dynamic show inventory to PostgreSQL or MongoDB with read-through Redis caching.</li>
+          <li>Integrate live Razorpay / Stripe webhooks for cryptographic payment signature verification prior to ticket issuance.</li>
+          <li>Add WebSockets / Server-Sent Events (SSE) to push real-time seat lock state changes instead of 4-second polling.</li>
+          <li>Support multi-instance Redis Redlock or Lua scripts for multi-seat all-or-nothing atomicity across distributed Redis nodes.</li>
+          <li>Build an Admin Analytics Dashboard using <code class="inline">/metrics</code> data for live occupancy and revenue tracking.</li>
+        </ul>
+      </div>
+      <div class="page-footer">- 19 -</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 20: CHAPTER 9 & BIBLIOGRAPHY ==================== -->
+  <section class="page">
+    <div class="page-frame">
+      <div class="page-content">
+        <h2 class="chapter-title">CHAPTER 9: CONCLUSION</h2>
+
+        <p>
+          The <strong>BookMyShow High-Concurrency Distributed Movie Ticket Booking System</strong> successfully demonstrates
+          how modern backend runtimes and in-memory data structures solve classic distributed-systems bottlenecks. By
+          combining <strong>Java 21 Virtual Threads</strong> with thread-safe in-memory catalog storage and atomic
+          <strong>Redis <code class="inline">SET NX EX 600</code></strong> locks, the system eliminates double bookings while
+          sustaining <strong>12,827 requests per second</strong> at <strong>1.55 ms</strong> average latency.
+        </p>
+
+        <p style="margin-top: 10px;">
+          Engineering this project end to end provided practical exposure to concurrency race debugging, partial-failure
+          rollback, 3-state Circuit Breaker design, salted cryptographic authentication, Grafana k6 benchmarking, and full
+          cloud deployment across Render and Vercel. Every identified discrepancy in seat pricing, TTL synchronization,
+          lock restoration, and catalog parity was verified and resolved cleanly across backend and frontend layers.
+        </p>
+
+        <h2 class="chapter-title" style="margin-top: 26px;">BIBLIOGRAPHY</h2>
+        <ol>
+          <li>Kleppmann, M. (2017). <em>Designing Data-Intensive Applications</em>. O&rsquo;Reilly Media.</li>
+          <li>Pressman, R. S., &amp; Maxim, B. R. (2019). <em>Software Engineering: A Practitioner&rsquo;s Approach</em> (9th ed.). McGraw-Hill Education.</li>
+          <li>OpenJDK JEP 444: Virtual Threads (Java 21 LTS). https://openjdk.org/jeps/444</li>
+          <li>Spring Boot 3.4 Reference Documentation. https://docs.spring.io/spring-boot/</li>
+          <li>Redis Official Documentation &mdash; Distributed Locks (<code class="inline">SET NX PX</code>). https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/</li>
+          <li>Next.js 16 App Router Documentation. https://nextjs.org/docs</li>
+          <li>Redux Toolkit Documentation. https://redux-toolkit.js.org/</li>
+          <li>Grafana k6 Load Testing Documentation. https://grafana.com/docs/k6/latest/</li>
+          <li>Springdoc OpenAPI / Swagger UI Documentation. https://springdoc.org/</li>
+          <li>Fastify v5 Web Framework Documentation. https://fastify.dev/docs/latest/</li>
+        </ol>
+
+        <p style="text-align: center; margin-top: 32px; font-weight: 700;">
+          &mdash; End of Report &mdash;
+        </p>
+      </div>
+      <div class="page-footer">- 20 -</div>
+    </div>
+  </section>
+
+</body>
+</html>

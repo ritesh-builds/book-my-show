@@ -1,0 +1,51 @@
+// lib/cinemas.ts — Shared multiplex label lookup synced with backend seed catalog
+
+export const CINEMA_NAMES: Record<string, string> = {
+  cn1: 'PVR Juhu, Mumbai',
+  cn2: 'INOX Nariman Point, Mumbai',
+  cn3: 'PVR Select Citywalk, Delhi',
+  cn4: 'Cinepolis Ambience Mall, Delhi',
+  cn5: 'PVR Orion Mall, Bengaluru',
+  cn6: 'INOX Garuda Mall, Bengaluru',
+  cn7: 'PVR Seasons Mall, Pune',
+  cn8: 'Cinepolis Westend Mall, Pune',
+  cn9: 'Sathyam Cinemas, Chennai',
+  cn10: 'PVR VR Mall, Chennai',
+  cn11: 'Prasads IMAX, Hyderabad',
+  cn12: 'PVR Inorbit Mall, Hyderabad',
+  cn13: 'INOX Quest Mall, Kolkata',
+  cn14: 'PVR Mani Square, Kolkata',
+  cn15: 'PVR Acropolis Mall, Ahmedabad',
+  cn_knl_1: 'MovieMax Kessel Mall, Karnal',
+  cn_knl_2: 'Superplex Cinemas, Karnal',
+  cn_ggn_1: 'PVR Ambience Mall, Gurugram',
+  cn_ggn_2: 'Cinepolis DLF Mega Mall, Gurugram',
+  cn_fbd_1: 'INOX Crown Interiorz, Faridabad',
+  cn_fbd_2: 'PVR SRS Cinemas, Faridabad',
+  cn_pnp_1: 'Cinepolis Mittal Mega Mall, Panipat',
+  cn_amb_1: 'PVR Galaxy Mall, Ambala',
+  cn_rtk_1: 'PVR Sheetal Mall, Rohtak',
+  cn_snp_1: 'Miraj Cinemas, Sonipat',
+  cn_pkl_1: 'PVR Shalimar Mega Mall, Panchkula',
+  cn_kkr_1: 'Glitz Cinemas, Kurukshetra',
+  cn_ymn_1: 'PVR City Center, Yamunanagar',
+  cn_hsr_1: 'INOX Sun City Mall, Hisar',
+  cn_rew_1: 'BMG Multiplex, Rewari',
+  cn_chd_1: 'PVR Elante Mall, Chandigarh',
+  cn_chd_2: 'Cinepolis Jagat Mall, Chandigarh',
+  cn_jpr_1: 'Raj Mandir Cinema, Jaipur',
+  cn_jpr_2: 'INOX Crystal Palm, Jaipur',
+  cn_lko_1: 'PVR Phoenix Palassio, Lucknow',
+  cn_pat_1: 'Cinepolis P&M Mall, Patna',
+  cn_bpl_1: 'Cinepolis DB City Mall, Bhopal',
+  cn_koc_1: 'PVR Lulu Mall, Kochi',
+  cn_ind_1: 'INOX Treasure Island, Indore',
+  cn_noi_1: 'PVR Superplex Mall of India, Noida',
+  cn_ldh_1: 'PVR Pavilion Mall, Ludhiana',
+  cn_asr_1: 'Cinepolis Mall of Amritsar, Amritsar',
+};
+
+export function getCinemaLabel(cinemaId?: string): string {
+  if (!cinemaId) return 'PVR Cinemas';
+  return CINEMA_NAMES[cinemaId] || 'PVR Cinemas';
+}

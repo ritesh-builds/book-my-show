@@ -9,8 +9,9 @@ interface SeatState {
   seats: FrontendSeat[];
   selectedSeatNumbers: string[]; // Seats the user is clicking on
   lockedSeatNumbers: string[];   // Seats successfully locked in Redis
+  lockedShowId: string | null;   // Show ID that owns the current lock
   confirmedSeatNumbers: string[]; // Seats preserved for booking confirmation modal
-  lockExpiresAt: string | null;  // ISO timestamp of 8-minute TTL expiry
+  lockExpiresAt: string | null;  // ISO timestamp of 10-minute TTL expiry
   lockTimeRemaining: number;     // Remaining seconds for live countdown
   userId: string;
   isLocking: boolean;
@@ -45,6 +46,7 @@ const initialState: SeatState = {
   seats: [],
   selectedSeatNumbers: [],
   lockedSeatNumbers: [],
+  lockedShowId: null,
   confirmedSeatNumbers: [],
   lockExpiresAt: null,
   lockTimeRemaining: 0,
@@ -64,14 +66,21 @@ export const seatSlice = createSlice({
     },
 
     // User switches to a different movie / show
+    // Switch currently selected show while preserving restored lock on same show
     selectShow: (state, action: PayloadAction<ShowInfo>) => {
+      const preserveLock =
+        state.lockedSeatNumbers.length > 0 && state.lockedShowId === action.payload.id;
       state.currentShow = action.payload;
-      state.selectedSeatNumbers = [];
-      state.lockedSeatNumbers = [];
-      state.confirmedSeatNumbers = [];
-      state.lockTimeRemaining = 0;
-      state.lockError = null;
-      state.bookingSuccess = null;
+      if (!preserveLock) {
+        state.selectedSeatNumbers = [];
+        state.lockedSeatNumbers = [];
+        state.lockedShowId = null;
+        state.confirmedSeatNumbers = [];
+        state.lockExpiresAt = null;
+        state.lockTimeRemaining = 0;
+        state.lockError = null;
+        state.bookingSuccess = null;
+      }
     },
 
     // Populate seat grid from backend GET /api/v1/shows/:id/seats
@@ -113,6 +122,7 @@ export const seatSlice = createSlice({
     ) => {
       state.isLocking = false;
       state.lockedSeatNumbers = action.payload.lockedSeats;
+      state.lockedShowId = action.payload.showId || state.currentShow.id;
       state.lockExpiresAt = action.payload.expiresAt;
       state.lockTimeRemaining = action.payload.expiresInSeconds;
       state.lockError = null;
@@ -148,6 +158,7 @@ export const seatSlice = createSlice({
       }>,
     ) => {
       state.lockedSeatNumbers = action.payload.lockedSeats;
+      state.lockedShowId = action.payload.showId;
       state.selectedSeatNumbers = action.payload.lockedSeats;
       state.lockExpiresAt = action.payload.expiresAt;
       state.lockTimeRemaining = action.payload.remainingSeconds;
@@ -172,11 +183,14 @@ export const seatSlice = createSlice({
     decrementTimer: (state) => {
       if (state.lockTimeRemaining > 0) {
         state.lockTimeRemaining -= 1;
-      } else if (state.lockedSeatNumbers.length > 0) {
+      }
+      if (state.lockTimeRemaining <= 0 && state.lockedSeatNumbers.length > 0) {
         // Timer Expired: Auto-release seats & clear storage cache
         state.lockedSeatNumbers = [];
+        state.lockedShowId = null;
         state.selectedSeatNumbers = [];
         state.lockExpiresAt = null;
+        state.lockTimeRemaining = 0;
         state.lockError = 'Lock timer expired. Please select seats again.';
         if (typeof window !== 'undefined') {
           localStorage.removeItem('bms_active_lock');
@@ -188,6 +202,7 @@ export const seatSlice = createSlice({
     resetSelections: (state) => {
       state.selectedSeatNumbers = [];
       state.lockedSeatNumbers = [];
+      state.lockedShowId = null;
       state.confirmedSeatNumbers = [];
       state.lockExpiresAt = null;
       state.lockTimeRemaining = 0;
@@ -208,6 +223,7 @@ export const seatSlice = createSlice({
         return s;
       });
       state.lockedSeatNumbers = [];
+      state.lockedShowId = null;
       state.selectedSeatNumbers = [];
       state.lockExpiresAt = null;
       state.lockTimeRemaining = 0;
@@ -224,6 +240,7 @@ export const seatSlice = createSlice({
         state.confirmedSeatNumbers = [...state.lockedSeatNumbers];
         state.selectedSeatNumbers = [];
         state.lockedSeatNumbers = [];
+        state.lockedShowId = null;
         state.lockTimeRemaining = 0;
         if (typeof window !== 'undefined') {
           localStorage.removeItem('bms_active_lock');

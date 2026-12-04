@@ -83,6 +83,21 @@ export default function CheckoutBar() {
     const simulatedOrderId = `order_${Math.random().toString(36).substring(2, 9)}`;
     const simulatedPaymentId = `pay_${Math.random().toString(36).substring(2, 9)}`;
 
+    let customerEmail = 'customer@movieticketbooking.com';
+    let customerPhone = '+919876543210';
+    if (typeof window !== 'undefined') {
+      try {
+        const savedUser = localStorage.getItem('bms_user');
+        if (savedUser) {
+          const parsed = JSON.parse(savedUser);
+          if (parsed?.email) customerEmail = parsed.email;
+          if (parsed?.phone) customerPhone = parsed.phone;
+        }
+      } catch {
+        // Fallback to default guest contact
+      }
+    }
+
     const res = await confirmBookingApi({
       showId: show.id,
       seatNumbers: lockedSeats,
@@ -90,8 +105,8 @@ export default function CheckoutBar() {
       orderId: simulatedOrderId,
       paymentId: simulatedPaymentId,
       signature: 'simulated_hmac_sha256_verified_signature',
-      customerEmail: 'ritesh.kumar@example.com',
-      customerPhone: '+919876543210',
+      customerEmail,
+      customerPhone,
     });
 
     if (res.success) {
@@ -255,7 +270,7 @@ export default function CheckoutBar() {
                   ) : (
                     <>
                       <Lock className="h-4 w-4" />
-                      <span>Reserve Seats (8m Lock)</span>
+                      <span>Reserve Seats (10m Lock)</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}

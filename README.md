@@ -29,33 +29,32 @@ A high-throughput, distributed movie ticket booking system powered by a **Java S
 
 ---
 
-## Architectural Decisions: Why Fastify vs Express & Spring Boot?
+## Architectural Decisions: Java 21 Virtual Threads vs Fastify (Node.js)
 
 ### 1. Real-World Problem: Flash Traffic & Ticket Drops
-During high-demand events (e.g., marquee movie releases, concert tours), ticketing platforms face sudden bursts of 100,000+ concurrent users within seconds. Traditional monolithic architectures or uncached databases collapse under this load due to connection pool exhaustion and disk I/O bottlenecks. 
+During marquee movie releases or ticket drops, booking platforms receive sudden bursts of concurrent users attempting to reserve the same seats simultaneously. Traditional blocking database locks and uncached queries collapse under connection exhaustion and double-booking race conditions.
 
 This architecture addresses that challenge through:
-* **Redis Cache-Aside Pattern**: Serves 99% of read traffic (cities, cinemas, shows) directly from in-memory cache, keeping response latencies sub-10ms.
-* **Non-Blocking Asynchronous I/O**: Offloads network waiting to the OS kernel, allowing a lightweight single-core process to handle thousands of concurrent requests.
+* **In-Memory Catalog & Redis Cache-Aside Tiering**: Serves read traffic (73 cities, 42 cinemas, 100 shows, with Top 25 Hot Shows prioritized) without disk bottlenecks, maintaining sub-2ms read latency in the primary Java engine.
+* **Java 21 Virtual Threads (`spring.threads.virtual.enabled=true`)**: Allows standard, clean Spring Boot synchronous code to scale effortlessly across all CPU cores without OS platform-thread starvation.
+* **Atomic Redis Distributed Locking (`SET NX EX 600`)**: Prevents double bookings on the exact same seat with multi-seat partial-contention rollback and a 3-state Circuit Breaker (`CLOSED` / `OPEN` / `HALF_OPEN`) backed by in-memory `ConcurrentHashMap` fallback.
 
 ---
 
-### 2. Technology Trade-offs & Comparisons
+### 2. Runtime Architecture Comparison
 
-Why choose **Fastify** over other industry standards like **Express** or **Spring Boot** for high-throughput ticket discovery?
-
-| Architectural Factor | Fastify v5 (Selected) | Express.js | Spring Boot (Java) |
+| Architectural Factor | Java 21 + Virtual Threads (Primary) | Fastify v5 + Node.js (Secondary) | Express.js |
 |---|---|---|---|
-| **Memory Footprint (Idle)** | **~40 MiB** | ~50 MiB | **~400-600 MiB (Heavy)** |
-| **Throughput (Single Core)** | **~8,000 req/s** | ~4,000 req/s | ~6,500 req/s |
-| **Cold Start / Autoscaling** | **< 1 second** | < 1 second | 10 to 20 seconds |
-| **Routing Algorithm** | Radix Trie (O(1) lookup) | Linear Regex Matching | Reflection & Path Matching |
-| **JSON Serialization** | V8 Schema-Compiled | Native `JSON.stringify()` | Jackson ObjectMapper |
-| **Best Architectural Fit** | High-concurrency I/O & Discovery | Fast MVPs & Simple APIs | Core Banking & ACID Ledger |
+| **Concurrency Model** | **Multi-Core JVM + Lightweight Virtual Threads** | Single-Threaded Event Loop (PM2 required for multi-core) | Single-Threaded Event Loop |
+| **Measured Throughput (300 VUs, 15s)** | **12,827 req/s (`192,705` reqs)** | **4,695 req/s** single-core (`8,955 req/s` PM2 4-core) | ~4,000 req/s baseline |
+| **Average Read Latency** | **1.55 ms** (`p95: 5.66 ms`) | 43.25 ms single-core (`10.87 ms` PM2 4-core) | ~55+ ms |
+| **Memory Footprint Under Load** | **92 MB** used heap (`160 MB` committed) | ~40-60 MiB per worker process | ~50 MiB |
+| **Failure Resilience** | 3-State Redis Circuit Breaker + `memoryLocks` fallback | Cache-Aside MongoDB fallback | Manual |
+| **Best Architectural Fit** | Unified low-latency REST + strict booking correctness | Fast single-core I/O prototyping | Simple MVPs |
 
-#### Key Rationales:
-* **Fastify vs Express**: Fastify delivers **2x higher throughput** (~8,000 req/s vs ~4,000 req/s) at zero additional RAM overhead, thanks to Radix Trie routing (`find-my-way`) and schema-compiled serialization (`fast-json-stringify`).
-* **Fastify vs Spring Boot**: While Spring Boot excels in strict ACID financial ledgers and CPU-heavy cryptography, its thread-per-request model and heavy JVM footprint (~500MB) make it expensive to horizontally scale for I/O-bound ticket discovery. In contrast, 10 Fastify container instances can run within the exact same memory footprint required by a single Spring Boot container, booting up in under 1 second during autoscaling events.
+#### Key Takeaways:
+* **Why Java 21 + Virtual Threads Replaced Traditional Thread Pools**: Classic Spring Boot created ~200 heavy OS platform threads (~1 MB stack each) that stalled on Redis/network I/O. Java 21 Virtual Threads unmount during I/O wait, while the JVM natively schedules work across all available CPU cores without needing external process managers like PM2.
+* **Fastify Secondary Reference Engine (`backend-node/`)**: Retained as an isolated Node.js 22 + Fastify v5 + MongoDB + Elasticsearch + Redis Hot-Tier comparison engine to benchmark single-core Event Loop behavior and PM2 4-core cluster scaling side-by-side against Java 21.
 
 ---
 
@@ -179,18 +178,18 @@ Interactive documentation, metrics, and real-time observability dashboards:
 | `GET` | `/api/v1/health` | Server health, JVM memory, total request count & Redis status |
 | `GET` | `/metrics` | Prometheus text metrics (`bms_http_requests_total`, JVM memory & threads) |
 | `GET` | `/swagger-ui.html` | Swagger interactive documentation UI |
-| `GET` | `/api/v1/cities` | List all 25 Indian cities |
-| `GET` | `/api/v1/cities/{cityId}/cinemas` | List all cinema multiplexes within a city |
-| `GET` | `/api/v1/shows` | List shows (supports `?trending=true`) |
-| `GET` | `/api/v1/shows/trending` | List trending hot-tier shows |
+| `GET` | `/api/v1/cities` | List all 73 Pan-India cities |
+| `GET` | `/api/v1/cities/{cityId}/cinemas` | List cinema multiplexes within a city (42 multiplexes seeded) |
+| `GET` | `/api/v1/shows` | List all 100 distinct shows (supports `?trending=true` for Top 25 Hot Tier) |
+| `GET` | `/api/v1/shows/trending` | List Top 25 hot-tier trending shows |
 | `GET` | `/api/v1/shows/{showId}` | Get show details, pricing, and availability |
-| `GET` | `/api/v1/shows/{showId}/seats` | 180-seat dynamic layout with live Redis lock states |
+| `GET` | `/api/v1/shows/{showId}/seats` | 100-seat (10 rows x 10 seats) dynamic layout with live Redis lock states |
 | `POST` | `/api/v1/shows/{showId}/lock` | Atomic distributed seat reservation (10-min TTL + multi-seat rollback) |
 | `POST` | `/api/v1/shows/{showId}/unlock` | Release active seat locks held by user |
-| `POST` | `/api/v1/bookings` / `/confirm` | Confirm ticket booking, unlock seats & dispatch notifications |
-| `POST` | `/api/v1/auth/login` | Authenticate user and return 24-hour JWT access token |
-| `POST` | `/api/v1/auth/register` | Register new customer account |
-| `GET` | `/api/v1/auth/me` | Verify Bearer JWT and return user profile |
+| `POST` | `/api/v1/bookings` / `/confirm` | Verify lock ownership, confirm ticket booking with dynamic tier pricing, unlock seats & notify |
+| `POST` | `/api/v1/auth/login` | Authenticate user (salted SHA-256) and return 24-hour JWT access token |
+| `POST` | `/api/v1/auth/register` | Register new customer account with salted SHA-256 password hash |
+| `GET` | `/api/v1/auth/me` | Verify Bearer JWT and return user profile (`@JsonIgnore` strips passwordHash) |
 
 ---
 
@@ -270,20 +269,31 @@ A dedicated interactive cinema booking UI built with **Next.js 16 (App Router)**
 
 ### Key Capabilities
 
-* **Seat Layout & Categories**: 100-seat cinema hall divided into VIP (₹350), Executive (₹250), and Normal (₹150) tiers.
-* **Distributed Lock Acquisition**: Selecting seats and clicking **"Reserve Seats"** invokes `POST /api/v1/shows/:showId/lock` acquiring an atomic Redis key (`SET seat_lock:<showId>:<seatNumber> <userId> EX 480 NX`).
-* **Active 8-Minute TTL Countdown**: A real-time timer decrements every second. Once the timer reaches zero or Redis TTL expires, the lock is released automatically.
-* **In-Browser Concurrency Simulator**: Fire 30 simultaneous parallel HTTP requests against any seat directly from the UI. Visual results show the single 200 OK winner and 29 blocked requests (409 Conflict) with round-trip response times.
-* **Background Polling**: State synchronizes every 4 seconds to reflect seat locks acquired by external users in real time.
+* **Seat Layout & Dynamic Tier Pricing**: 100-seat cinema hall (Rows `A` to `J` x `10` seats) dynamically priced per show across Normal (`1.0x`), Executive (`1.25x`), and VIP Recliner (`1.6x`) tiers on both frontend and backend.
+* **Distributed Lock Acquisition & Ownership Guard**: Selecting seats and clicking **"Reserve Seats (10m Lock)"** invokes `POST /api/v1/shows/{showId}/lock` acquiring atomic Redis keys (`lock:show:<showId>:seat:<seatId>` with `600s` TTL). Confirming a booking verifies active lock ownership inside a per-show synchronized block before marking seats `BOOKED`.
+* **Active 10-Minute TTL Countdown**: A real-time countdown banner (`600s`) decrements every second, survives page reloads via `localStorage`, and auto-releases expired holds.
+* **In-Browser Concurrency Simulator**: Fire 30 simultaneous HTTP requests against any seat directly from the UI to observe 1 winner (`200 OK`) and 29 conflicts (`409 Conflict`) in real time.
+* **Live Catalog Search & Geolocation**: Instant search across all 100 movies (with `?q=` cross-route support) plus hybrid browser GPS and IP city detection across 73 Indian cities.
+* **Background Polling**: Seat map polls every 4 seconds to reflect live locks acquired by other users.
 
 ### Running the Frontend
 
 ```powershell
 cd frontend
-pnpm dev
+npm run dev
 ```
 
-Visit [http://localhost:5173](http://localhost:5173) in your browser.
+Visit [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Live Cloud Deployment
+
+| Layer | Host | URL |
+|---|---|---|
+| **Frontend UI** | Vercel | `https://book-my-show-kappa-sand.vercel.app` |
+| **Java 21 API** | Render (Docker) | `https://movie-ticket-booking-api-cxxm.onrender.com` |
+| **API Health** | Render | `https://movie-ticket-booking-api-cxxm.onrender.com/api/v1/health` |
 
 ---
 

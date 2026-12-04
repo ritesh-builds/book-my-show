@@ -101,6 +101,17 @@ public class ShowServiceImpl implements ShowService {
                 .build();
     }
 
+    /**
+     * Resolves seat tier pricing from seat identifier (e.g. "H4", "E2", "B6") and base show price.
+     */
+    public static int resolveSeatPrice(String seatNumber, int basePrice) {
+        if (seatNumber == null || seatNumber.isEmpty()) {
+            return basePrice;
+        }
+        String row = seatNumber.substring(0, 1).toUpperCase();
+        return resolvePrice(row, basePrice);
+    }
+
     private String resolveCategory(String row) {
         if (row.equals("H") || row.equals("I") || row.equals("J")) {
             return "VIP";
@@ -111,7 +122,7 @@ public class ShowServiceImpl implements ShowService {
         return "NORMAL";
     }
 
-    private int resolvePrice(String row, int basePrice) {
+    private static int resolvePrice(String row, int basePrice) {
         if (row.equals("H") || row.equals("I") || row.equals("J")) {
             return Math.round(basePrice * 1.6f);
         }
