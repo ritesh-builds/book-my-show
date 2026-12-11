@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -15,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LockSeatsRequest {
-    @NotNull(message = "userId is required")
+    // Optional for backwards compatibility; ignored when authenticated JWT user is resolved
     private String userId;
 
     @JsonAlias("seatNumbers")

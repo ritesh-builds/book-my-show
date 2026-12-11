@@ -70,7 +70,7 @@ export default function CountdownBanner() {
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Held via atomic Redis Lock (`SET NX EX 600`). Complete payment before timeout.
+              Seats are reserved exclusively for you for 10 minutes. Complete payment before timeout.
             </p>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function CountdownBanner() {
             onClick={handleReleaseSeats}
             disabled={isReleasing}
             className="px-3 py-1.5 rounded-xl text-xs font-mono font-medium text-rose-300 bg-rose-950/60 border border-rose-500/50 hover:bg-rose-900/60 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-60 shadow-sm"
-            title="Release these locks immediately in Redis so others can book"
+            title="Release selected seats"
           >
             <XCircle className="h-3.5 w-3.5" />
             <span>{isReleasing ? 'Releasing...' : 'Release'}</span>

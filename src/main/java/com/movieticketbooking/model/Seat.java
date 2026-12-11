@@ -16,6 +16,5 @@ public class Seat {
     private String category; // NORMAL, EXECUTIVE, VIP
     private Integer price;
     private String status;   // AVAILABLE, LOCKED, BOOKED
-    private String lockedBy;
     private String lockedUntil;
 }

@@ -141,7 +141,7 @@ export const seatSlice = createSlice({
       // Mark these seats as LOCKED locally
       state.seats = state.seats.map(s => {
         if (action.payload.lockedSeats.includes(s.seatNumber)) {
-          return { ...s, status: 'LOCKED', lockedBy: state.userId };
+          return { ...s, status: 'LOCKED' };
         }
         return s;
       });
@@ -167,7 +167,7 @@ export const seatSlice = createSlice({
       // Mark restored seats as LOCKED by this user
       state.seats = state.seats.map(s => {
         if (action.payload.lockedSeats.includes(s.seatNumber)) {
-          return { ...s, status: 'LOCKED', lockedBy: state.userId };
+          return { ...s, status: 'LOCKED' };
         }
         return s;
       });
@@ -218,7 +218,7 @@ export const seatSlice = createSlice({
       // Revert locally locked seats to AVAILABLE
       state.seats = state.seats.map(s => {
         if (state.lockedSeatNumbers.includes(s.seatNumber)) {
-          return { ...s, status: 'AVAILABLE', lockedBy: undefined };
+          return { ...s, status: 'AVAILABLE' };
         }
         return s;
       });

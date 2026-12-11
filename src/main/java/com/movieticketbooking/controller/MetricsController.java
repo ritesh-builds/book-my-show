@@ -2,6 +2,7 @@ package com.movieticketbooking.controller;
 
 import com.movieticketbooking.config.RequestMetricsFilter;
 import com.movieticketbooking.dto.ApiResponse;
+import com.movieticketbooking.repository.impl.MongoResilienceSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class MetricsController {
     private final long startTime = System.currentTimeMillis();
     private final RequestMetricsFilter requestMetricsFilter;
     private final ObjectProvider<StringRedisTemplate> redisTemplateProvider;
+    private final MongoResilienceSupport mongoResilienceSupport;
 
     @GetMapping("/")
     @Operation(summary = "API root welcome and service links")
@@ -55,6 +57,7 @@ public class MetricsController {
         health.put("memoryUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
         health.put("memoryTotalMb", runtime.totalMemory() / (1024 * 1024));
         health.put("redisConnected", isRedisHealthy());
+        health.put("mongoConnected", mongoResilienceSupport.isHealthy());
         health.put("timestamp", System.currentTimeMillis());
 
         return ApiResponse.ok(health);

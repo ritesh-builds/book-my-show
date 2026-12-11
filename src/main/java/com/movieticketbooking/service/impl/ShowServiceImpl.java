@@ -83,7 +83,6 @@ public class ShowServiceImpl implements ShowService {
                 bookedCount++;
             } else if (locks.containsKey(seat.getSeatNumber())) {
                 seat.setStatus("LOCKED");
-                seat.setLockedBy(locks.get(seat.getSeatNumber()));
                 seat.setLockedUntil(defaultLockUntil);
                 lockedCount++;
             } else {

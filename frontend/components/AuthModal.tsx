@@ -77,8 +77,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {mode === 'LOGIN' ? 'Welcome Back' : 'Create BMS Account'}
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
-                JWT Authenticated • Distributed Sessions
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                Fast &amp; Secure Account Access
               </p>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
               <span className="font-mono text-xs">Authenticating...</span>
             ) : (
               <>
-                <span>{mode === 'LOGIN' ? 'Sign In to Movie Ticket Booking' : 'Complete Registration'}</span>
+                <span>{mode === 'LOGIN' ? 'Sign In to Continue' : 'Complete Registration'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </>
             )}

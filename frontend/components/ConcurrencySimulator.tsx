@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { Zap, ShieldCheck, AlertCircle, Play, RefreshCw, Terminal, CheckCircle2 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store';
-import { lockSeatsApi, fetchSeatMap } from '../lib/api';
+import { lockSeatsApi, fetchSeatMap, getAuthToken } from '../lib/api';
 import { setSeatMap } from '../store/seatSlice';
 
 interface RaceResult {
@@ -27,19 +27,25 @@ export default function ConcurrencySimulator() {
 
   const [isRunning, setIsRunning] = useState(false);
   const [result, setResult] = useState<RaceResult | null>(null);
+  const [simError, setSimError] = useState<string | null>(null);
 
   // Choose the first selected seat, or find the first available seat
   const availableSeat = seats.find((s) => s.status === 'AVAILABLE')?.seatNumber || 'B5';
   const targetSeat = selectedSeats[0] || availableSeat;
 
   const handleSimulateRace = async () => {
+    if (!getAuthToken()) {
+      setSimError('Please sign in first (top-right Sign In -> Demo Customer) to run the authenticated race test.');
+      return;
+    }
+    setSimError(null);
     setIsRunning(true);
     setResult(null);
 
     const CONCURRENT_USERS = 30;
     const startTime = performance.now();
 
-    // Prepare 30 distinct simulated users
+    // Prepare 30 concurrent authenticated lock attempts
     const userPromises = Array.from({ length: CONCURRENT_USERS }, async (_, index) => {
       const simulatedUserId = `sim-user-${index + 1}-${Math.random().toString(36).substring(2, 6)}`;
       const reqStart = performance.now();
@@ -59,6 +65,13 @@ export default function ConcurrencySimulator() {
 
     const winners = responses.filter((r) => r.status === 200);
     const blocked = responses.filter((r) => r.status === 409);
+    const unauthorized = responses.filter((r) => r.status === 401);
+
+    if (unauthorized.length === responses.length) {
+      setSimError('Session expired or unauthorized. Please sign in again via Sign In modal.');
+      setIsRunning(false);
+      return;
+    }
 
     const fastestWinner = winners.length > 0 ? Math.min(...winners.map((w) => w.duration)) : 0;
     const slowestConflict = blocked.length > 0 ? Math.max(...blocked.map((b) => b.duration)) : 0;
@@ -129,6 +142,14 @@ export default function ConcurrencySimulator() {
           )}
         </button>
       </div>
+
+      {/* Simulator Error Alert */}
+      {simError && (
+        <div className="mt-4 p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{simError}</span>
+        </div>
+      )}
 
       {/* Results View */}
       {result && (

@@ -5,6 +5,8 @@ import com.movieticketbooking.dto.LockSeatsRequest;
 import com.movieticketbooking.dto.SeatMapResponse;
 import com.movieticketbooking.dto.UnlockSeatsRequest;
 import com.movieticketbooking.model.Show;
+import com.movieticketbooking.model.User;
+import com.movieticketbooking.service.AuthService;
 import com.movieticketbooking.service.SeatLockService;
 import com.movieticketbooking.service.ShowService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +29,7 @@ public class ShowController {
 
     private final ShowService showService;
     private final SeatLockService seatLockService;
+    private final AuthService authService;
 
     @GetMapping
     @Operation(summary = "Get all shows with optional trending filter")
@@ -53,11 +56,13 @@ public class ShowController {
     }
 
     @PostMapping("/{showId}/lock")
-    @Operation(summary = "Atomically lock seats in Redis for 10 minutes")
+    @Operation(summary = "Atomically lock seats in Redis for 10 minutes (JWT authenticated)")
     public ApiResponse<Map<String, Object>> lockSeats(
             @PathVariable String showId,
+            @RequestHeader("Authorization") String authHeader,
             @Valid @RequestBody LockSeatsRequest request) {
-        seatLockService.lockSeats(showId, request.getSeatIds(), request.getUserId());
+        User authenticatedUser = authService.getUserFromToken(authHeader);
+        seatLockService.lockSeats(showId, request.getSeatIds(), authenticatedUser.getId());
         String expiresAt = Instant.now().plusSeconds(LOCK_TTL_SECONDS).toString();
 
         return ApiResponse.ok(
@@ -72,11 +77,13 @@ public class ShowController {
     }
 
     @PostMapping("/{showId}/unlock")
-    @Operation(summary = "Release seat locks held by the user")
+    @Operation(summary = "Release seat locks held by the authenticated JWT user")
     public ApiResponse<Map<String, Object>> unlockSeats(
             @PathVariable String showId,
+            @RequestHeader("Authorization") String authHeader,
             @Valid @RequestBody UnlockSeatsRequest request) {
-        seatLockService.unlockSeats(showId, request.getSeatIds(), request.getUserId());
+        User authenticatedUser = authService.getUserFromToken(authHeader);
+        seatLockService.unlockSeats(showId, request.getSeatIds(), authenticatedUser.getId());
         return ApiResponse.ok(
                 Map.of("unlocked", true, "seats", request.getSeatIds()),
                 "Seats released successfully"

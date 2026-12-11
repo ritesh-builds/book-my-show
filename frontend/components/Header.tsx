@@ -98,13 +98,12 @@ export default function Header() {
               <span>Dolby Atmos 7.1</span>
             </div>
 
-            {/* Redis Distributed Lock Indicator */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-medium shadow-inner shadow-emerald-950/50">
+            {/* M-Ticket Consumer Badge */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span>Redis Live</span>
+              <span>M-Ticket Enabled</span>
             </div>
           </div>
 

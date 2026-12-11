@@ -10,7 +10,6 @@ export interface FrontendSeat {
   category: SeatCategory;
   price: number;
   status: SeatStatus;
-  lockedBy?: string;
   lockedUntil?: string;
 }
 

@@ -21,16 +21,35 @@ export const options = {
   },
 };
 
-export default function () {
+export function setup() {
+  const loginRes = http.post(
+    `${BASE_URL}/api/v1/auth/login`,
+    JSON.stringify({
+      email: 'customer@movieticketbooking.com',
+      password: 'password123',
+    }),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+
+  const parsed = loginRes.json();
+  if (loginRes.status !== 200 || !parsed?.data?.accessToken) {
+    throw new Error(`Failed to authenticate k6 race script: ${loginRes.status}`);
+  }
+  return { token: parsed.data.accessToken };
+}
+
+export default function (data) {
   const url = `${BASE_URL}/api/v1/shows/${SHOW_ID}/lock`;
   const userId = `User_${__VU}`;
   const payload = JSON.stringify({
     seatNumbers: [SEAT],
-    userId: userId,
   });
 
   const params = {
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${data.token}`,
+    },
   };
 
   const res = http.post(url, payload, params);

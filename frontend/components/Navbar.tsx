@@ -144,10 +144,10 @@ export default function Navbar({
               </div>
               <div className="hidden sm:block">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white flex items-center">
-                  Movie Ticket <span className="text-rose-600 ml-1">Booking</span>
+                  BookMy<span className="text-rose-600">Show</span>
                 </span>
-                <span className="block text-[10px] font-mono text-slate-500 dark:text-zinc-500 tracking-wider uppercase">
-                  Distributed Ticketing Engine
+                <span className="block text-[10px] text-slate-500 dark:text-zinc-500 tracking-wide">
+                  Movies &amp; Cinemas
                 </span>
               </div>
             </Link>
@@ -190,15 +190,6 @@ export default function Navbar({
                 <span className="max-w-[80px] xs:max-w-[110px] sm:max-w-[140px] truncate">{displayCityName}</span>
                 <ChevronDown className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-slate-400 dark:text-zinc-500 shrink-0" />
               </button>
-
-              {/* Redis Status Pill */}
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <span>Redis Lock Live</span>
-              </div>
 
               {/* User Account / Sign In Pill */}
               {currentUser ? (

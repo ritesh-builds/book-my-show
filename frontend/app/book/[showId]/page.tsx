@@ -12,7 +12,6 @@ import TheaterScreen from '../../../components/TheaterScreen';
 import SeatLegend from '../../../components/SeatLegend';
 import SeatGrid from '../../../components/SeatGrid';
 import CountdownBanner from '../../../components/CountdownBanner';
-import ConcurrencySimulator from '../../../components/ConcurrencySimulator';
 import CheckoutBar from '../../../components/CheckoutBar';
 import { useAppDispatch, useAppSelector } from '../../../store';
 import { setSeatMap, setAvailableShows, selectShow, restoreActiveLock } from '../../../store/seatSlice';
@@ -103,7 +102,7 @@ function BookingContent() {
         }
       } catch (err: any) {
         if (isMounted) {
-          setError(err.message || 'Cannot reach Java 21 backend. Make sure backend is running.');
+          setError(err.message || 'Unable to connect to booking service. Please try again.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -161,7 +160,7 @@ function BookingContent() {
           <div className="flex flex-col items-center justify-center my-16 space-y-3">
             <RefreshCw className="h-6 w-6 text-slate-400 dark:text-zinc-500 animate-spin" />
             <p className="text-xs font-mono text-slate-500 dark:text-zinc-500">
-              Loading seat layout from Java 21 & Redis...
+              Loading theater seat layout...
             </p>
           </div>
         ) : (
@@ -171,9 +170,6 @@ function BookingContent() {
 
             {/* 9. Seat Status Legend */}
             <SeatLegend />
-
-            {/* 10. Concurrency Simulator */}
-            <ConcurrencySimulator />
           </>
         )}
       </main>

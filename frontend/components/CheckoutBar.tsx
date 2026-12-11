@@ -5,7 +5,9 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, AlertCircle, Lock, RefreshCw, X, XCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store';
-import { lockSeatsApi, confirmBookingApi, unlockSeatsApi } from '../lib/api';
+import { lockSeatsApi, confirmBookingApi, unlockSeatsApi, createPaymentOrderApi, getAuthToken } from '../lib/api';
+import PaymentModal from './PaymentModal';
+import AuthModal from './AuthModal';
 import {
   setLocking,
   setLockSuccess,
@@ -30,14 +32,22 @@ export default function CheckoutBar() {
 
   const [isConfirming, setIsConfirming] = useState(false);
   const [isReleasing, setIsReleasing] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  // Price calculations
-  const selectedSeatObjects = seats.filter((s) => selectedSeats.includes(s.seatNumber));
+  // Price calculations (compute from locked seats once locked, else selected seats)
+  const activeSeatIds = lockedSeats.length > 0 ? lockedSeats : selectedSeats;
+  const selectedSeatObjects = seats.filter((s) => activeSeatIds.includes(s.seatNumber));
   const totalPrice = selectedSeatObjects.reduce((acc, curr) => acc + curr.price, 0);
 
-  // Lock seats via Redis Distributed Lock
+  // Reserve selected seats for 10 minutes
   const handleLockSeats = async () => {
     if (selectedSeats.length === 0) return;
+
+    if (!getAuthToken()) {
+      setIsAuthModalOpen(true);
+      return;
+    }
 
     dispatch(setLocking(true));
     const res = await lockSeatsApi(show.id, selectedSeats, userId);
@@ -52,6 +62,9 @@ export default function CheckoutBar() {
         }),
       );
     } else {
+      if (res.status === 401) {
+        setIsAuthModalOpen(true);
+      }
       dispatch(setLockError(res.error));
     }
   };
@@ -75,46 +88,62 @@ export default function CheckoutBar() {
     }
   };
 
-  // Confirm booking & simulate payment
-  const handleConfirmPayment = async () => {
+  // Confirm booking through chosen pluggable payment gateway
+  const handleConfirmPayment = async ({
+    gateway,
+    paymentMethod,
+  }: {
+    gateway: string;
+    paymentMethod: string;
+  }) => {
     if (lockedSeats.length === 0) return;
 
     setIsConfirming(true);
-    const simulatedOrderId = `order_${Math.random().toString(36).substring(2, 9)}`;
-    const simulatedPaymentId = `pay_${Math.random().toString(36).substring(2, 9)}`;
-
-    let customerEmail = 'customer@movieticketbooking.com';
-    let customerPhone = '+919876543210';
-    if (typeof window !== 'undefined') {
-      try {
-        const savedUser = localStorage.getItem('bms_user');
-        if (savedUser) {
-          const parsed = JSON.parse(savedUser);
-          if (parsed?.email) customerEmail = parsed.email;
-          if (parsed?.phone) customerPhone = parsed.phone;
-        }
-      } catch {
-        // Fallback to default guest contact
+    try {
+      const orderRes = await createPaymentOrderApi(show.id, lockedSeats, gateway);
+      if (!orderRes.success) {
+        dispatch(setLockError(orderRes.error || 'Failed to initiate payment order'));
+        setIsPaymentModalOpen(false);
+        return;
       }
-    }
 
-    const res = await confirmBookingApi({
-      showId: show.id,
-      seatNumbers: lockedSeats,
-      userId,
-      orderId: simulatedOrderId,
-      paymentId: simulatedPaymentId,
-      signature: 'simulated_hmac_sha256_verified_signature',
-      customerEmail,
-      customerPhone,
-    });
+      const simulatedPaymentId = `pay_${Math.random().toString(36).substring(2, 11)}`;
+      let customerEmail = 'customer@movieticketbooking.com';
+      let customerPhone = '+919876543210';
+      if (typeof window !== 'undefined') {
+        try {
+          const savedUser = localStorage.getItem('bms_user');
+          if (savedUser) {
+            const parsed = JSON.parse(savedUser);
+            if (parsed?.email) customerEmail = parsed.email;
+            if (parsed?.phone) customerPhone = parsed.phone;
+          }
+        } catch {
+          // Fallback to default contact
+        }
+      }
 
-    if (res.success) {
-      dispatch(setBookingSuccess(res.data.bookingId));
-    } else {
-      dispatch(setLockError(res.error));
+      const res = await confirmBookingApi({
+        showId: show.id,
+        seatNumbers: lockedSeats,
+        orderId: orderRes.data.orderId,
+        paymentId: simulatedPaymentId,
+        signature: orderRes.data.signature || '',
+        gateway,
+        paymentMethod,
+        customerEmail,
+        customerPhone,
+      });
+
+      setIsPaymentModalOpen(false);
+      if (res.success) {
+        dispatch(setBookingSuccess(res.data.bookingId));
+      } else {
+        dispatch(setLockError(res.error));
+      }
+    } finally {
+      setIsConfirming(false);
     }
-    setIsConfirming(false);
   };
 
   return (
@@ -230,7 +259,7 @@ export default function CheckoutBar() {
                     onClick={handleReleaseSeats}
                     disabled={isConfirming || isReleasing}
                     className="px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-zinc-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-                    title="Release these locks immediately in Redis so others can book"
+                    title="Release selected seats"
                   >
                     <XCircle className="h-4 w-4" />
                     <span>{isReleasing ? 'Releasing...' : 'Release'}</span>
@@ -238,21 +267,12 @@ export default function CheckoutBar() {
 
                   <button
                     type="button"
-                    onClick={handleConfirmPayment}
+                    onClick={() => setIsPaymentModalOpen(true)}
                     disabled={isConfirming || isReleasing}
                     className="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
-                    {isConfirming ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 animate-spin" />
-                        <span>Verifying Signature...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Pay & Confirm (₹{totalPrice})</span>
-                      </>
-                    )}
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Proceed to Pay (₹{totalPrice})</span>
                   </button>
                 </div>
               ) : (
@@ -265,12 +285,12 @@ export default function CheckoutBar() {
                   {isLocking ? (
                     <>
                       <RefreshCw className="h-4 w-4 animate-spin" />
-                      <span>Acquiring Redis Lock...</span>
+                      <span>Holding Seats...</span>
                     </>
                   ) : (
                     <>
                       <Lock className="h-4 w-4" />
-                      <span>Reserve Seats (10m Lock)</span>
+                      <span>Reserve Seats</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -280,6 +300,29 @@ export default function CheckoutBar() {
           </div>
         </div>
       </div>
+
+      {/* Pluggable Payment Gateway Modal */}
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        movieTitle={show.movie}
+        cinemaName={show.cinema}
+        showTime={`${show.time} (${show.date})`}
+        seats={lockedSeats}
+        totalAmount={totalPrice}
+        isProcessing={isConfirming}
+        onPay={handleConfirmPayment}
+      />
+
+      {/* Sign In Modal when unauthenticated user clicks Reserve Seats */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={() => {
+          setIsAuthModalOpen(false);
+          dispatch(setLockError(null));
+        }}
+      />
     </>
   );
 }

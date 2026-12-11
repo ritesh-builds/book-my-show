@@ -5,6 +5,8 @@ import com.movieticketbooking.exception.BadRequestException;
 import com.movieticketbooking.exception.ConflictException;
 import com.movieticketbooking.exception.ResourceNotFoundException;
 import com.movieticketbooking.integrations.NotificationService;
+import com.movieticketbooking.integrations.PaymentGateway;
+import com.movieticketbooking.integrations.PaymentGatewayRegistry;
 import com.movieticketbooking.model.Booking;
 import com.movieticketbooking.model.Show;
 import com.movieticketbooking.model.User;
@@ -33,6 +35,7 @@ public class BookingServiceImpl implements BookingService {
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
     private final SeatLockService seatLockService;
+    private final PaymentGatewayRegistry paymentGatewayRegistry;
     private final List<NotificationService> notificationServices;
     private final Map<String, Object> showBookingMonitors = new ConcurrentHashMap<>();
 
@@ -40,6 +43,10 @@ public class BookingServiceImpl implements BookingService {
     public Booking createBooking(CreateBookingRequest request) {
         if (request.getSeatIds() == null || request.getSeatIds().isEmpty()) {
             throw new BadRequestException("At least one seat must be selected for booking");
+        }
+        PaymentGateway gateway = paymentGatewayRegistry.resolve(request.getGateway());
+        if (!gateway.verifySignature(request.getOrderId(), request.getPaymentId(), request.getSignature())) {
+            throw new BadRequestException("Payment signature verification failed");
         }
 
         Show show = showRepository.findById(request.getShowId())
@@ -82,6 +89,9 @@ public class BookingServiceImpl implements BookingService {
                     .totalAmount(totalAmount)
                     .status("CONFIRMED")
                     .paymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod() : "UPI")
+                    .paymentGateway(gateway.getGatewayId())
+                    .orderId(request.getOrderId())
+                    .paymentId(request.getPaymentId())
                     .bookedAt(LocalDateTime.now())
                     .build();
 

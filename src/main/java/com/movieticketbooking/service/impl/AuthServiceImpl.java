@@ -11,69 +11,68 @@ import com.movieticketbooking.service.AuthService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.Date;
 import java.util.UUID;
 
+@Slf4j
 @Service
-@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private static final String SECRET_KEY = "movie-ticket-booking-secret-key-for-jwt-signing-256-bit";
-    private static final long EXPIRATION_TIME_MS = 24 * 60 * 60 * 1000;
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final long EXPIRATION_TIME_MS = 24 * 60 * 60 * 1000L;
+    private static final BCryptPasswordEncoder PASSWORD_ENCODER = new BCryptPasswordEncoder(10);
 
     private final UserRepository userRepository;
+    private final Key signingKey;
+
+    @Autowired
+    public AuthServiceImpl(
+            UserRepository userRepository,
+            @Value("${jwt.secret:}") String configuredSecret) {
+        this.userRepository = userRepository;
+        this.signingKey = initSigningKey(configuredSecret);
+    }
+
+    private Key initSigningKey(String configuredSecret) {
+        if (configuredSecret != null && !configuredSecret.isBlank()) {
+            byte[] keyBytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
+            if (keyBytes.length < 32) {
+                throw new IllegalStateException("JWT_SECRET must be at least 32 bytes (256 bits) for HS256");
+            }
+            return Keys.hmacShaKeyFor(keyBytes);
+        }
+
+        byte[] randomBytes = new byte[32];
+        new SecureRandom().nextBytes(randomBytes);
+        log.warn("[Security:JWT] JWT_SECRET env var not configured; generated ephemeral 256-bit runtime key.");
+        return Keys.hmacShaKeyFor(randomBytes);
+    }
 
     private Key getSigningKey() {
-        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+        return signingKey;
     }
 
     /**
-     * Generates a salted SHA-256 hash formatted as {@code base64(salt):base64(digest)}.
+     * Generates a BCrypt password hash (work factor 10).
      */
     public static String hashPassword(String rawPassword) {
-        byte[] salt = new byte[16];
-        SECURE_RANDOM.nextBytes(salt);
-        byte[] digest = sha256(salt, rawPassword);
-        return Base64.getEncoder().encodeToString(salt) + ":" + Base64.getEncoder().encodeToString(digest);
+        return PASSWORD_ENCODER.encode(rawPassword);
     }
 
     private static boolean verifyPassword(String rawPassword, String storedHash) {
-        if (rawPassword == null || storedHash == null) {
+        if (rawPassword == null || storedHash == null || storedHash.isBlank()) {
             return false;
         }
-        String[] parts = storedHash.split(":", 2);
-        if (parts.length != 2) {
-            return false;
-        }
-        try {
-            byte[] salt = Base64.getDecoder().decode(parts[0]);
-            byte[] expectedDigest = Base64.getDecoder().decode(parts[1]);
-            byte[] actualDigest = sha256(salt, rawPassword);
-            return MessageDigest.isEqual(expectedDigest, actualDigest);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
-
-    private static byte[] sha256(byte[] salt, String rawPassword) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            md.update(salt);
-            return md.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 algorithm unavailable", e);
-        }
+        return PASSWORD_ENCODER.matches(rawPassword, storedHash);
     }
 
     @Override

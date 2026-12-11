@@ -200,7 +200,7 @@ export default function HomePage() {
                 {heroMeta.genre} &bull; 3h 15m &bull; UA &bull; {heroShow.language}
               </p>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-xl line-clamp-2">
-                Experience high-octane spectacle with 4K laser projection and Dolby Atmos 7.1 sound. Book now with guaranteed atomic Redis distributed reservation.
+                Experience 4K laser projection and Dolby Atmos 7.1 sound. Instant seat confirmation with paperless M-Ticket entry.
               </p>
 
               {/* CTA Action Buttons */}
@@ -241,8 +241,8 @@ export default function HomePage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500 inline shrink-0" />
-                <span>Top 25 Hot-Tier blockbusters cached in Redis RAM • Full 100-Movie Catalog ({shows.length} Showtimes)</span>
+                <Sparkles className="h-3.5 w-3.5 text-rose-500 inline shrink-0" />
+                <span>Trending Blockbusters &amp; Full {shows.length}-Showtime Pan-India Catalog</span>
               </p>
             </div>
           </div>
@@ -264,8 +264,8 @@ export default function HomePage() {
             {/* Filter Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none touch-pan-x">
               {[
-                { label: '🔥 Top 25 Hot (Redis)', id: 'HOT' },
-                { label: 'All 100 Movies', id: 'ALL' },
+                { label: '🔥 Trending Now', id: 'HOT' },
+                { label: 'All Movies', id: 'ALL' },
                 { label: 'IMAX 3D', id: 'IMAX' },
                 { label: 'Action', id: 'ACTION' },
                 { label: 'Drama', id: 'DRAMA' },
@@ -310,11 +310,11 @@ export default function HomePage() {
                       {primaryShow?.format || '2D'}
                     </span>
 
-                    {/* Hot Tier Redis Badge */}
+                    {/* Trending Badge */}
                     {movie.isHot && (
-                      <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/95 backdrop-blur-md text-white font-mono text-[10px] font-bold flex items-center gap-1 border border-rose-400/40 animate-pulse-bloom">
+                      <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/95 backdrop-blur-md text-white font-mono text-[10px] font-bold flex items-center gap-1 border border-rose-400/40">
                         <Zap className="h-2.5 w-2.5 fill-current" />
-                        Redis Hot
+                        Trending
                       </span>
                     )}
 
@@ -443,54 +443,20 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* 5. System Design & Concurrency Benchmark Banner */}
-        <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-zinc-900 to-black text-white border border-zinc-800 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-rose-600/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs border border-emerald-500/40 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  High Concurrency Distributed Engine
-                </span>
-              </div>
-              <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight">
-                Built on Fastify v5 & Redis Distributed Locking
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                Under high-throughput movie ticket drops, our architecture processes over <strong className="text-white">~8,000 requests/sec</strong> with a <strong className="text-emerald-400">100.00% success rate</strong>. Atomic Redis <code className="text-rose-400 bg-black/60 px-1 py-0.5 rounded">SET NX EX 480</code> guarantees zero double-bookings.
-              </p>
-
-              {/* Metric Highlights */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                <div className="p-3 rounded-xl bg-black/50 border border-zinc-800">
-                  <span className="text-zinc-500 text-[10px] uppercase font-mono">Single Core Peak</span>
-                  <p className="text-lg font-black text-white font-mono mt-0.5">7,995 req/s</p>
-                </div>
-                <div className="p-3 rounded-xl bg-black/50 border border-zinc-800">
-                  <span className="text-zinc-500 text-[10px] uppercase font-mono">P50 Latency</span>
-                  <p className="text-lg font-black text-emerald-400 font-mono mt-0.5">7.57 ms</p>
-                </div>
-                <div className="p-3 rounded-xl bg-black/50 border border-zinc-800 col-span-2 sm:col-span-1">
-                  <span className="text-zinc-500 text-[10px] uppercase font-mono">Double Bookings</span>
-                  <p className="text-lg font-black text-rose-400 font-mono mt-0.5">0 (Zero)</p>
-                </div>
-              </div>
+        {/* 5. Consumer Experience Highlights */}
+        <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-zinc-900 to-black text-white border border-zinc-800 shadow-xl">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-xs font-bold text-rose-400 uppercase tracking-wider">Instant M-Ticket</span>
+              <p className="text-xs text-zinc-300">Paperless QR ticket confirmation right after payment with instant SMS &amp; email alerts.</p>
             </div>
-
-            {/* Direct Link to Seat Concurrency Simulator */}
-            <div className="shrink-0 flex flex-col items-start lg:items-end gap-3">
-              <Link
-                href="/book/s_knl_1"
-                className="px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl shadow-rose-600/30 transition-all hover:scale-105 active:scale-95"
-              >
-                <Zap className="h-4 w-4 fill-white" />
-                <span>Launch Live Concurrency Lab</span>
-              </Link>
-              <span className="text-[11px] font-mono text-zinc-400">
-                Interactive 30-VU race tester included
-              </span>
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">10-Minute Seat Hold</span>
+              <p className="text-xs text-zinc-300">Selected seats stay reserved exclusively for you while you complete checkout.</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Multiple Gateways</span>
+              <p className="text-xs text-zinc-300">Pay effortlessly via UPI, Debit/Credit Cards, Wallets, or NetBanking.</p>
             </div>
           </div>
         </section>
@@ -499,14 +465,14 @@ export default function HomePage() {
 
       {/* 6. Minimalist Footer */}
       <footer className="border-t bg-white dark:bg-[#06070a] border-slate-200 dark:border-zinc-800/80 py-8 px-4 sm:px-6 transition-colors">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-500 font-mono">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-500">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-800 dark:text-zinc-300">Movie Ticket Booking Engine</span>
+            <span className="font-bold text-slate-800 dark:text-zinc-300">BookMyShow Cinemas</span>
             <span>&bull;</span>
-            <span>Java Spring Boot (Primary) + Fastify (Secondary) + Redis 7 + Next.js 16</span>
+            <span>Pan-India Multiplex &amp; IMAX Ticketing</span>
           </div>
           <p>
-            Distributed Seat Concurrency Engine &bull; Non-commercial demo
+            Fast &amp; Secure Online Ticket Booking
           </p>
         </div>
       </footer>

@@ -5,11 +5,14 @@ import com.movieticketbooking.model.City;
 import com.movieticketbooking.model.Show;
 import com.movieticketbooking.model.User;
 import com.movieticketbooking.repository.impl.InMemorySeedStore;
+import com.movieticketbooking.repository.impl.MongoResilienceSupport;
 import com.movieticketbooking.service.impl.AuthServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -18,8 +21,7 @@ import java.util.Map;
 
 /**
  * Initializes the repository data store before serving traffic.
- * Matches the full Pan-India catalog: 73 cities, 42 cinemas, and 100 distinct shows
- * (Top 25 Hot Tier + 75 Catalog Tier).
+ * Seeds MongoDB collections when connected and keeps InMemorySeedStore warm for fallback.
  */
 @Slf4j
 @Component
@@ -28,6 +30,7 @@ import java.util.Map;
 public class DatabaseSeedBootstrap implements CommandLineRunner {
 
     private final InMemorySeedStore store;
+    private final MongoResilienceSupport mongoSupport;
 
     @Override
     public void run(String... args) {
@@ -36,8 +39,38 @@ public class DatabaseSeedBootstrap implements CommandLineRunner {
         seedShows(store.getShows());
         seedUsers(store.getUsersByEmail());
 
-        log.info("[Bootstrap:DB] Seeded {} Indian Cities, {} Multiplexes, {} Distinct Shows",
+        log.info("[Bootstrap:Memory] Seeded {} Indian Cities, {} Multiplexes, {} Distinct Shows",
                 store.getCities().size(), store.getCinemas().size(), store.getShows().size());
+
+        seedMongoIfHealthy();
+    }
+
+    private void seedMongoIfHealthy() {
+        if (!mongoSupport.isHealthy()) {
+            log.warn("[Bootstrap:MongoDB] Offline; serving catalog and bookings via InMemorySeedStore fallback.");
+            return;
+        }
+        MongoTemplate template = mongoSupport.getIfHealthy();
+        if (template == null) {
+            return;
+        }
+
+        if (template.count(new Query(), City.class) == 0) {
+            template.insertAll(store.getCities());
+        }
+        if (template.count(new Query(), Cinema.class) == 0) {
+            template.insertAll(store.getCinemas());
+        }
+        if (template.count(new Query(), Show.class) == 0) {
+            template.insertAll(store.getShows());
+        }
+        if (template.count(new Query(), User.class) == 0) {
+            template.insertAll(store.getUsersByEmail().values());
+        }
+        log.info("[Bootstrap:MongoDB] Connected and verified catalog collections (cities={}, cinemas={}, shows={})",
+                template.count(new Query(), City.class),
+                template.count(new Query(), Cinema.class),
+                template.count(new Query(), Show.class));
     }
 
     private void seedCities(List<City> cities) {
