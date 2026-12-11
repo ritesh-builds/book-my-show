@@ -17,7 +17,7 @@ import com.movieticketbooking.service.impl.BookingServiceImpl;
 import com.movieticketbooking.service.impl.SeatLockServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.ObjectProvider;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.Collections;

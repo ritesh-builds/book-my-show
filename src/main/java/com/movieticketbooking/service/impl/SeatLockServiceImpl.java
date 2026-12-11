@@ -1,7 +1,7 @@
 package com.movieticketbooking.service.impl;
 
-import com.movieticketbooking.exception.AppException;
 import com.movieticketbooking.exception.ConflictException;
+import com.movieticketbooking.exception.ServiceUnavailableException;
 import com.movieticketbooking.repository.BookingRepository;
 import com.movieticketbooking.service.SeatLockService;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -203,10 +202,8 @@ public class SeatLockServiceImpl implements SeatLockService {
 
     private void ensureMemoryFallbackAllowed() {
         if (!allowMemoryFallback) {
-            throw new AppException(
-                    "Distributed lock store unavailable; in-memory fallback disabled in multi-instance mode",
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "LOCK_SERVICE_UNAVAILABLE"
+            throw new ServiceUnavailableException(
+                    "Distributed lock store unavailable; in-memory fallback disabled in multi-instance mode"
             );
         }
     }
