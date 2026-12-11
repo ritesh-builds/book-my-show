@@ -1,4 +1,4 @@
-ndpackage com.movieticketbooking.config;
+package com.movieticketbooking.config;
 
 import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
