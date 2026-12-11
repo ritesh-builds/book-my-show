@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -34,7 +36,18 @@ public class RateLimitFilter implements Filter {
     private final int authLimitPerMinute;
     private final int bookingLimitPerMinute;
     private final int apiLimitPerMinute;
+    private final boolean trustProxyHeaders;
+    private final int trustedProxyHops;
     private final Map<String, WindowCounter> memoryWindows = new ConcurrentHashMap<>();
+
+    public RateLimitFilter(
+            ObjectProvider<StringRedisTemplate> redisTemplateProvider,
+            boolean enabled,
+            int authLimitPerMinute,
+            int bookingLimitPerMinute,
+            int apiLimitPerMinute) {
+        this(redisTemplateProvider, enabled, authLimitPerMinute, bookingLimitPerMinute, apiLimitPerMinute, false, 1);
+    }
 
     @Autowired
     public RateLimitFilter(
@@ -42,12 +55,16 @@ public class RateLimitFilter implements Filter {
             @Value("${app.rate-limit.enabled:true}") boolean enabled,
             @Value("${app.rate-limit.auth-per-minute:10}") int authLimitPerMinute,
             @Value("${app.rate-limit.booking-per-minute:30}") int bookingLimitPerMinute,
-            @Value("${app.rate-limit.api-per-minute:120}") int apiLimitPerMinute) {
+            @Value("${app.rate-limit.api-per-minute:120}") int apiLimitPerMinute,
+            @Value("${app.rate-limit.trust-proxy-headers:false}") boolean trustProxyHeaders,
+            @Value("${app.rate-limit.trusted-proxy-hops:1}") int trustedProxyHops) {
         this.redisTemplateProvider = redisTemplateProvider;
         this.enabled = enabled;
         this.authLimitPerMinute = authLimitPerMinute;
         this.bookingLimitPerMinute = bookingLimitPerMinute;
         this.apiLimitPerMinute = apiLimitPerMinute;
+        this.trustProxyHeaders = trustProxyHeaders;
+        this.trustedProxyHops = Math.max(1, trustedProxyHops);
     }
 
     private record RateRule(String bucket, int limit) {}
@@ -143,9 +160,22 @@ public class RateLimitFilter implements Filter {
     }
 
     private String resolveClientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+        if (trustProxyHeaders) {
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                List<String> hops = new ArrayList<>();
+                for (String part : forwarded.split(",")) {
+                    String trimmed = part.trim();
+                    if (!trimmed.isEmpty()) {
+                        hops.add(trimmed);
+                    }
+                }
+                if (!hops.isEmpty()) {
+                    // Use rightmost entry before trusted proxy hops so spoofed leftmost values are ignored
+                    int idx = Math.max(0, hops.size() - trustedProxyHops);
+                    return hops.get(idx);
+                }
+            }
         }
         return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
     }

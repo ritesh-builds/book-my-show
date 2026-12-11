@@ -16,6 +16,10 @@ public interface PaymentGateway {
     PaymentOrder createOrder(int amountInInr, String receipt);
     boolean verifySignature(String orderId, String paymentId, String signature);
 
+    default boolean verifyPayment(String orderId, String paymentId, String signature, int expectedAmountInr) {
+        return verifySignature(orderId, paymentId, signature);
+    }
+
     @Data
     @Builder
     @NoArgsConstructor

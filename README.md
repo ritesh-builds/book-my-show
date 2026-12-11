@@ -297,6 +297,17 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Production Security, Demo Payments & Operational Notes
+
+* **Mandatory `JWT_SECRET` in Production**: Always configure a fresh 32+ character `JWT_SECRET` environment variable on Render. Never reuse historical repo secrets. If `JWT_SECRET` is omitted locally, an ephemeral random 256-bit key is generated at startup (meaning active tokens invalidate on restart).
+* **Authentication Required for Seat Locking & Booking**: Guest lock/booking is disabled. Users must sign in via JWT (`/api/v1/auth/login` or `/register`), and `userId` is strictly extracted from the Bearer token while `lockedBy` is omitted from `/seats`.
+* **Demo Payments Mode**: When `RAZORPAY_KEY_SECRET` or `STRIPE_WEBHOOK_SECRET` is not set, gateways run in **demo payments** mode (issuing and verifying server-signed order signatures and binding the confirmed seat total to the created order amount, without charging real money). Set `RAZORPAY_KEY_SECRET` / `STRIPE_WEBHOOK_SECRET` for live HMAC verification.
+* **Multi-Instance Redis Safety (`ALLOW_MEMORY_LOCK_FALLBACK`)**: Defaults to `true` for single-instance/free-tier graceful degradation. **Set `ALLOW_MEMORY_LOCK_FALLBACK=false` when running multiple backend replicas** so Redis outages fail closed (`503`) rather than risking split-brain double bookings across instances.
+* **MongoDB Graceful Degradation**: Primary repositories persist bookings to MongoDB (`MONGODB_URI`) when connected and intentionally fail over to `InMemorySeedStore` if MongoDB is unreachable (note: bookings saved only in memory fallback will not survive a container restart).
+* **Rate Limiting & Reverse Proxy Headers (`TRUST_PROXY_HEADERS`)**: Per-IP rate limiting defaults to `request.getRemoteAddr()`. Enable `TRUST_PROXY_HEADERS=true` only behind Render or a trusted reverse proxy so rightmost `X-Forwarded-For` hops are honored without allowing client header spoofing.
+
+---
+
 ## License
 
 ISC License. Built for System Design & High-Throughput Engineering demonstrations.

@@ -8,7 +8,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,7 +22,7 @@ public abstract class AbstractHmacPaymentGateway implements PaymentGateway {
     private final String orderPrefix;
     private final byte[] signingSecret;
     private final boolean liveSecretConfigured;
-    private final Set<String> issuedOrders = ConcurrentHashMap.newKeySet();
+    private final Map<String, Integer> issuedOrderAmounts = new ConcurrentHashMap<>();
 
     protected AbstractHmacPaymentGateway(String orderPrefix, String configuredSecret) {
         this.orderPrefix = orderPrefix;
@@ -41,7 +41,7 @@ public abstract class AbstractHmacPaymentGateway implements PaymentGateway {
     public PaymentOrder createOrder(int amountInInr, String receipt) {
         String orderId = orderPrefix + UUID.randomUUID().toString().replace("-", "").substring(0, 14);
         int amountPaise = amountInInr * 100;
-        issuedOrders.add(orderId);
+        issuedOrderAmounts.put(orderId, amountInInr);
 
         String signature = liveSecretConfigured ? null : computeHmacHex(orderId);
         log.info("[Payment:{}] Created order {} for INR {} ({} paise)",
@@ -60,6 +60,16 @@ public abstract class AbstractHmacPaymentGateway implements PaymentGateway {
 
     @Override
     public boolean verifySignature(String orderId, String paymentId, String signature) {
+        return verifyPaymentInternal(orderId, paymentId, signature, null);
+    }
+
+    @Override
+    public boolean verifyPayment(String orderId, String paymentId, String signature, int expectedAmountInr) {
+        return verifyPaymentInternal(orderId, paymentId, signature, expectedAmountInr);
+    }
+
+    private boolean verifyPaymentInternal(
+            String orderId, String paymentId, String signature, Integer expectedAmountInr) {
         if (orderId == null || orderId.isBlank()
                 || paymentId == null || paymentId.isBlank()
                 || signature == null || signature.isBlank()) {
@@ -67,24 +77,39 @@ public abstract class AbstractHmacPaymentGateway implements PaymentGateway {
             return false;
         }
 
+        Integer recordedAmount = issuedOrderAmounts.get(orderId);
+        if (expectedAmountInr != null && recordedAmount != null && !recordedAmount.equals(expectedAmountInr)) {
+            log.warn("[Payment:{}] Amount mismatch on orderId {}: expected INR {} vs order INR {}",
+                    getGatewayId(), orderId, expectedAmountInr, recordedAmount);
+            return false;
+        }
+
         if (liveSecretConfigured) {
             String expected = computeHmacHex(orderId + "|" + paymentId);
-            return MessageDigest.isEqual(
+            boolean valid = MessageDigest.isEqual(
                     expected.getBytes(StandardCharsets.UTF_8),
                     signature.getBytes(StandardCharsets.UTF_8)
             );
+            if (valid) {
+                issuedOrderAmounts.remove(orderId);
+            }
+            return valid;
         }
 
-        if (!issuedOrders.remove(orderId)) {
+        if (recordedAmount == null) {
             log.warn("[Payment:{}] Rejected unknown or replayed orderId: {}", getGatewayId(), orderId);
             return false;
         }
 
         String expectedDemoSig = computeHmacHex(orderId);
-        return MessageDigest.isEqual(
+        boolean valid = MessageDigest.isEqual(
                 expectedDemoSig.getBytes(StandardCharsets.UTF_8),
                 signature.getBytes(StandardCharsets.UTF_8)
         );
+        if (valid) {
+            issuedOrderAmounts.remove(orderId);
+        }
+        return valid;
     }
 
     private String computeHmacHex(String payload) {

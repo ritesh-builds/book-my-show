@@ -42,4 +42,43 @@ class RateLimitFilterTest {
         assertTrue(blockedRes.getContentAsString().contains("RATE_LIMIT_EXCEEDED"));
         verify(chain, times(2)).doFilter(any(), any());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void ignoresSpoofedXForwardedForByDefaultAndUsesRightmostHopWhenTrusted() throws Exception {
+        ObjectProvider<StringRedisTemplate> emptyProvider = mock(ObjectProvider.class);
+        when(emptyProvider.getIfAvailable()).thenReturn(null);
+
+        // When trustProxyHeaders=false, changing X-Forwarded-For must NOT bypass remoteAddr limit
+        RateLimitFilter strictFilter = new RateLimitFilter(emptyProvider, true, 1, 5, 10, false, 1);
+        FilterChain chain = mock(FilterChain.class);
+
+        MockHttpServletRequest r1 = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        r1.setRemoteAddr("192.168.1.50");
+        r1.addHeader("X-Forwarded-For", "1.1.1.1");
+        MockHttpServletResponse res1 = new MockHttpServletResponse();
+        strictFilter.doFilter(r1, res1, chain);
+        assertEquals(200, res1.getStatus());
+
+        MockHttpServletRequest r2 = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        r2.setRemoteAddr("192.168.1.50");
+        r2.addHeader("X-Forwarded-For", "2.2.2.2");
+        MockHttpServletResponse res2 = new MockHttpServletResponse();
+        strictFilter.doFilter(r2, res2, chain);
+        assertEquals(429, res2.getStatus());
+
+        // When trustProxyHeaders=true, rightmost proxy hop (203.0.113.9) is tracked even if leftmost changes
+        RateLimitFilter proxyFilter = new RateLimitFilter(emptyProvider, true, 1, 5, 10, true, 1);
+        MockHttpServletRequest p1 = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        p1.addHeader("X-Forwarded-For", "9.9.9.9, 203.0.113.9");
+        MockHttpServletResponse pres1 = new MockHttpServletResponse();
+        proxyFilter.doFilter(p1, pres1, chain);
+        assertEquals(200, pres1.getStatus());
+
+        MockHttpServletRequest p2 = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        p2.addHeader("X-Forwarded-For", "8.8.8.8, 203.0.113.9");
+        MockHttpServletResponse pres2 = new MockHttpServletResponse();
+        proxyFilter.doFilter(p2, pres2, chain);
+        assertEquals(429, pres2.getStatus());
+    }
 }

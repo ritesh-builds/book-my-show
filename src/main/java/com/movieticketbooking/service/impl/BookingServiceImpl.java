@@ -44,11 +44,6 @@ public class BookingServiceImpl implements BookingService {
         if (request.getSeatIds() == null || request.getSeatIds().isEmpty()) {
             throw new BadRequestException("At least one seat must be selected for booking");
         }
-        PaymentGateway gateway = paymentGatewayRegistry.resolve(request.getGateway());
-        if (!gateway.verifySignature(request.getOrderId(), request.getPaymentId(), request.getSignature())) {
-            throw new BadRequestException("Payment signature verification failed");
-        }
-
         Show show = showRepository.findById(request.getShowId())
                 .orElseThrow(() -> new ResourceNotFoundException("Show not found: " + request.getShowId()));
 
@@ -57,6 +52,11 @@ public class BookingServiceImpl implements BookingService {
         int totalAmount = request.getSeatIds().stream()
                 .mapToInt(seatId -> ShowServiceImpl.resolveSeatPrice(seatId, basePrice))
                 .sum();
+
+        PaymentGateway gateway = paymentGatewayRegistry.resolve(request.getGateway());
+        if (!gateway.verifyPayment(request.getOrderId(), request.getPaymentId(), request.getSignature(), totalAmount)) {
+            throw new BadRequestException("Payment verification or amount check failed");
+        }
 
         Booking saved;
         Object monitor = showBookingMonitors.computeIfAbsent(request.getShowId(), k -> new Object());

@@ -145,4 +145,24 @@ class BookingServiceImplTest {
         assertTrue(bookingRepo.getBookedSeats("s_test").contains("H1"));
         assertTrue(lockService.getSeatLockStatus("s_test", List.of("H1")).isEmpty());
     }
+
+    @Test
+    void rejectsBookingWhenOrderAmountDoesNotMatchSeats() {
+        lockService.lockSeats("s_test", List.of("H1"), "u_buyer");
+        // Create cheap order for INR 300 while trying to confirm a VIP seat worth INR 480
+        PaymentGateway.PaymentOrder underpaidOrder = gatewayRegistry.resolve("RAZORPAY").createOrder(300, "rcpt_cheap");
+
+        CreateBookingRequest mismatchReq = CreateBookingRequest.builder()
+                .showId("s_test")
+                .userId("u_buyer")
+                .seatIds(List.of("H1"))
+                .gateway("RAZORPAY")
+                .orderId(underpaidOrder.getOrderId())
+                .paymentId("pay_mismatch")
+                .signature(underpaidOrder.getSignature())
+                .build();
+
+        assertThrows(BadRequestException.class, () -> bookingService.createBooking(mismatchReq));
+        assertFalse(bookingRepo.getBookedSeats("s_test").contains("H1"));
+    }
 }
